@@ -3,6 +3,9 @@
     "Castles, every one generated in place rather than pasted from a template: ancient ruins standing where the land calls for them, and villager-built keeps and walls on the edge of about one village in five."
   ],
   "versions": {
+    "1.1.0": [
+      "With Minicraft installed, every castle keeps a model of itself on a plinth, on its great hall's dais or in its middlemost room, and a castle keep and a sandstone citadel turn up in Minicraft's dream as miniatures to find."
+    ],
     "1.0.6": [
       "Each chunk of a castle walks only its own share of the castle, and a castle is let go of once every chunk under it has generated.",
       "Looking for castle ground works out each spot's terrain once, not once for its surface and again for its floor."
