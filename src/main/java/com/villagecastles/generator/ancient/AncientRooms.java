@@ -78,6 +78,8 @@ public final class AncientRooms {
             : (daisEnd.getStepZ() > 0 ? maxZ - 2 : minZ + 2);
         Geo.box(plan, daisX - 1, floorY + 1, daisZ - 1, daisX + 1, floorY + 1, daisZ + 1,
             Geo.solid(palette.dressed()));
+        // A model of the castle on the dais beside its centre, with Minicraft there to make one.
+        plan.model(new BlockPos(daisX, floorY + 2, daisZ).relative(daisEnd.getCounterClockWise()), null);
         return new BlockPos(daisX, floorY + 2, daisZ);
     }
 

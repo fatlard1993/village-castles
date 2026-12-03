@@ -8,7 +8,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"com.villagecastles.gametest.SmokeTest"
+			"com.villagecastles.gametest.SmokeTest",
+			"com.villagecastles.gametest.CastleModels"
 		]
 	},
 	"depends": {
