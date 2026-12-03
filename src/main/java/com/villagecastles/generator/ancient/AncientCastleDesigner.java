@@ -48,6 +48,8 @@ public final class AncientCastleDesigner {
         PlanPasses.settleLanterns(plan);
         PlanPasses.settleChests(plan, terrain, palette);
         PlanPasses.connectCross(plan);
+        // Only a citadel has a great hall for the castle's model; the rest keep it in the room nearest their middle.
+        plan.modelInARoom();
         return plan;
     }
 

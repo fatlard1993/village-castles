@@ -1,5 +1,6 @@
 package com.villagecastles.worldgen;
 
+import com.villagecastles.integration.MinicraftModels;
 import com.villagecastles.VillageCastles;
 import com.villagecastles.generator.ancient.AncientCastleDesigner;
 import com.villagecastles.generator.ancient.Condition;
@@ -154,6 +155,12 @@ public class AncientCastlePiece extends StructurePiece {
             BlockPos pos = entry.getKey();
             if (!clipBox.isInside(pos)) continue;
             level.setBlock(pos, entry.getValue(), StructureHelper.SET_FLAGS);
+        }
+
+        for (Plan.Model model : plan.models()) {
+            if (!clipBox.isInside(model.pos())) continue;
+            // A share made the castle's model as it was split; a whole plan drawn again for one chunk makes its own.
+            MinicraftModels.castle(level, model.pos(), model.cells() != null ? model.cells() : plan.asModel());
         }
 
         for (Plan.Chest chest : plan.chests()) {

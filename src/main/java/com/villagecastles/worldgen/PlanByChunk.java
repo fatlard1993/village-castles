@@ -71,6 +71,12 @@ final class PlanByChunk {
             Plan share = shares.get(ChunkPos.pack(dig.pos()));
             if (share != null) share.dig(dig.pos(), dig.block(), dig.table());
         }
+        // A share holds only its own chunk's blocks, so a model of the whole castle is made here, once.
+        BlockState[][][] whole = plan.models().isEmpty() ? null : plan.asModel();
+        for (Plan.Model model : plan.models()) {
+            Plan share = shares.get(ChunkPos.pack(model.pos()));
+            if (share != null) share.model(model.pos(), whole);
+        }
 
         return shares;
     }

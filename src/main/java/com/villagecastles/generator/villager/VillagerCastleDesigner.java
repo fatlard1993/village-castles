@@ -58,6 +58,8 @@ public final class VillagerCastleDesigner {
         PlanPasses.settleLanterns(plan);
         PlanPasses.settleChests(plan, terrain, palette);
         PlanPasses.connectCross(plan);
+        // A seat keeps the castle's model in its great hall; a fort or a keep in its middlemost room.
+        plan.modelInARoom();
         return plan;
     }
 }
