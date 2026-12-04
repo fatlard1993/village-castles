@@ -1,6 +1,7 @@
 package com.villagecastles.integration;
 
 import com.villagecastles.VillageCastles;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -103,6 +104,13 @@ public class VillageQuestsIntegration {
             VillageCastles.LOGGER.info("Village Quests not found, skipping quest integration");
             return;
         }
+
+        // Both are of one world: a castle box by villager and the ruins found by region, found
+        // against that world's seed. The next world in the same JVM must not inherit them.
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            CASTLES.clear();
+            RUINS.clear();
+        });
 
         try {
             Class<?> questRegistry = Class.forName("justfatlard.village_quests.api.QuestRegistry");
