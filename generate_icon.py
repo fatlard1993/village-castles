@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Generate Village Castles' mod menu icon: a broken curtain wall on open ground.
+"""Generate Village Castles' mod menu icon: a castle on a hilltop, seen
+three-quarter from above the way a Minecraft inventory block is drawn, filling
+the frame. A tall black deepslate keep dominates, a red flag flying from it;
+round it a stone brick ringwall with a tower at each corner steps down, its
+gate on the near side; under it one grass terrace on a stone foot, cropped at
+the edges. Castles in this mod are built to fit the land, the ancient ones on
+high ground, and this is that: a keep that owns its hilltop.
 
-Cloud Kingdoms' icon is already a keep, so this one is deliberately a different shape: wide
-and low where that is narrow and tall, standing on grass rather than on a cloud, and ruined -
-teeth missing from the battlement, a corner fallen away, moss at the foot. What the mod
-generates is a fort weathering in the landscape, and the break is what says so at sixteen
-pixels.
+The scene is a handful of boxes rendered isometrically with a depth buffer.
+Every face is a vanilla texture laid at 1:1 (one texture pixel to one icon
+pixel), sheared to the view, never resampled or smoothed; faces are lit top,
+left and right like the game's own block icons, and a dark rim keeps the
+silhouette against the sky when the mod menu draws it at 32px.
 
-Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the same script
-generated art approach as the rest of the suite. Deterministic: re-running produces identical
-bytes.
+Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
+the same script generated art approach as the rest of the suite.
+Deterministic: re-running produces identical bytes. Source pixels are read
+straight out of the vanilla Minecraft jar.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
@@ -24,12 +31,11 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/village-castles/icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
 
 
 def minecraft_version():
-    """The version this mod targets, so the sprite is cut from the same jar the
+    """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
     path = os.path.join(HERE, "gradle.properties")
     if not os.path.exists(path):
@@ -193,79 +199,160 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
-
-
-def blank(size=16):
-    return [[CLEAR] * size for _ in range(size)]
-
-
-def stamp(sprite, art, left, top):
-    """Lay art onto the sprite at (left, top); transparent source pixels leave
-    the sprite alone."""
-    for y, row in enumerate(art):
-        for x, px in enumerate(row):
-            if px[3] and 0 <= top + y < len(sprite) and 0 <= left + x < len(sprite[0]):
-                sprite[top + y][left + x] = px
-    return sprite
-
-
-def crop(pixels, left, top, width, height):
-    return [row[left:left + width] for row in pixels[top:top + height]]
+def shade(px, factor):
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
 
 
 
-def here(path):
-    """A texture this mod ships, read from the repo rather than the jar."""
-    with open(os.path.join(HERE, path), "rb") as f:
-        return decode_png(f.read())
+def tint(px, colour):
+    return (px[0] * colour[0] // 255, px[1] * colour[1] // 255,
+            px[2] * colour[2] // 255, px[3])
 
 
-def sample(pixels, width, height):
-    """Nearest neighbour to any size, up or down. Pixel art is never smoothed."""
-    src_h, src_w = len(pixels), len(pixels[0])
-    return [[pixels[y * src_h // height][x * src_w // width] for x in range(width)]
-            for y in range(height)]
+SIZE = 128
+SKY = (0x8E, 0xB4, 0xEC, 0xFF)
+RIM = (0x16, 0x17, 0x1C, 0xFF)
+DARK = (0x1A, 0x1A, 0x20, 0xFF)
+GRASS_TINT = (0x91, 0xBD, 0x59)
+TOP, LEFT, RIGHT = 1.0, 0.82, 0.6
 
 
-def fill(colour, size=16):
-    return [[colour] * size for _ in range(size)]
+class Canvas:
+    """A 128px square drawn in the isometric view of a Minecraft inventory
+    block: x runs down to the right, z down to the left, y up, one unit to a
+    screen pixel. Every face is a vanilla texture laid at 1:1, sheared to the
+    view but never resampled; a depth buffer sorts what hides what."""
+
+    def __init__(self, ox, oy):
+        self.ox, self.oy = ox, oy
+        self.px = [[SKY] * SIZE for _ in range(SIZE)]
+        self.depth = [[None] * SIZE for _ in range(SIZE)]
+
+    def put(self, sx, sy, d, colour):
+        if 0 <= sx < SIZE and 0 <= sy < SIZE and colour[3]:
+            if self.depth[sy][sx] is None or d >= self.depth[sy][sx]:
+                self.depth[sy][sx] = d
+                self.px[sy][sx] = colour
+
+    def box(self, x0, y0, z0, w, h, d, left, right=None, top=None, paint=None):
+        """A solid box from (x0, y0, z0), w along x, h up, d along z. left is
+        the texture of the face toward +z, right toward +x. paint(face, u, v)
+        may return a colour to lay over a face pixel (doors, slits)."""
+        right = right or left
+        top = top or left
+        x1, y1, z1 = x0 + w, y0 + h, z0 + d
+        xs = [x - z for x in (x0, x1) for z in (z0, z1)]
+        ys = [(x + z) / 2 - y for x in (x0, x1) for z in (z0, z1) for y in (y0, y1)]
+        for sy in range(int(min(ys)) + self.oy - 1, int(max(ys)) + self.oy + 2):
+            for sx in range(min(xs) + self.ox - 1, max(xs) + self.ox + 1):
+                X = sx - self.ox + 0.5
+                Y = sy - self.oy + 0.5
+                # top face, y = y1
+                s = 2 * (Y + y1)
+                x, z = (s + X) / 2, (s - X) / 2
+                if x0 <= x < x1 and z0 <= z < z1:
+                    self.face(sx, sy, x + y1 + z, top, int(x), int(z), TOP, paint, "top")
+                    continue
+                # face toward +x, plane x = x1
+                z = x1 - X
+                y = (x1 + z) / 2 - Y
+                if z0 <= z < z1 and y0 <= y < y1:
+                    self.face(sx, sy, x1 + y + z, right, int(z1 - z), int(y1 - y), RIGHT, paint, "right")
+                    continue
+                # face toward +z, plane z = z1
+                x = X + z1
+                y = (x + z1) / 2 - Y
+                if x0 <= x < x1 and y0 <= y < y1:
+                    self.face(sx, sy, x + y + z1, left, int(x - x0), int(y1 - y), LEFT, paint, "left")
+
+    def face(self, sx, sy, d, tex, u, v, light, paint, name):
+        c = paint(name, u, v) if paint else None
+        if c is None:
+            c = shade(tex[v % len(tex)][u % len(tex[0])], light)
+        self.put(sx, sy, d, c)
+
+    def rimmed(self):
+        out = [row[:] for row in self.px]
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if self.depth[y][x] is not None:
+                    continue
+                if any(0 <= y + dy < SIZE and 0 <= x + dx < SIZE
+                       and self.depth[y + dy][x + dx] is not None
+                       for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                    out[y][x] = RIM
+        return out
 
 
-SKY = (140, 190, 236, 255)
-GATEWAY = (26, 22, 20, 255)
-LEFT, RIGHT = 2, 14           # the wall, with sky either side of it
-WALL_TOP, GROUND = 6, 11
-FALLEN = ((6, 6), (6, 7), (12, 6), (13, 6), (13, 7))     # where it has come down
-MOSSY = ((3, 10), (4, 11), (11, 10), (12, 11))
+def merlons(c, x0, y0, z0, w, d, tex, size=3, gap=3):
+    """Crenellations round the top edge of a box's footprint."""
+    step = size + gap
+    pts = set()
+    for i in range(0, w - size + 1, step):
+        pts.add((x0 + i, z0)); pts.add((x0 + i, z0 + d - size))
+    for i in range(0, d - size + 1, step):
+        pts.add((x0, z0 + i)); pts.add((x0 + w - size, z0 + i))
+    pts.add((x0 + w - size, z0 + d - size))
+    for x, z in pts:
+        c.box(x, y0, z, size, size, size, tex)
+
+
+def textures():
+    t = {n: vanilla("block/%s.png" % n) for n in (
+        "deepslate_bricks", "stone_bricks", "stone", "grass_block_side",
+        "grass_block_top", "red_wool", "spruce_planks")}
+    t["grass_top"] = [[tint(p, GRASS_TINT) for p in row] for row in t["grass_block_top"]]
+    return t
+
+
+def slits(spots, size=(2, 5)):
+    def paint(face, u, v):
+        for f, su, sv in spots:
+            if f == face and su <= u < su + size[0] and sv <= v < sv + size[1]:
+                return DARK
+        return None
+    return paint
+
+
+def flag(c, t, x, y, z, pole=12, cloth=(9, 6)):
+    """A spruce pole and a red wool flag flying toward +x."""
+    c.box(x, y, z, 1, pole, 1, t["spruce_planks"])
+    c.box(x + 1, y + pole - cloth[1], z, cloth[0], cloth[1], 1, t["red_wool"])
+
+
+def ring(c, t, tex, x0, z0, n, wall_h, tower, tower_h, gate=None):
+    """A square ringwall n wide with a tower at each corner; gate paints the
+    near left run."""
+    runs = ((x0, z0, n, 3), (x0, z0, 3, n), (x0, z0 + n - 3, n, 3), (x0 + n - 3, z0, 3, n))
+    for i, (x, z, w, d) in enumerate(runs):
+        c.box(x, 0, z, w, wall_h, d, tex, paint=gate if i == 2 else None)
+        merlons(c, x, wall_h, z, w, d, tex, size=2, gap=2)
+    o = tower // 2 - 1
+    for (x, z) in ((x0 - o, z0 - o), (x0 + n - tower + o, z0 - o),
+                   (x0 - o, z0 + n - tower + o), (x0 + n - tower + o, z0 + n - tower + o)):
+        c.box(x, 0, z, tower, tower_h, tower, tex)
+        merlons(c, x, tower_h, z, tower, tower, tex, size=2, gap=2)
+
+
+def castle(c, t):
+    db, sb = t["deepslate_bricks"], t["stone_bricks"]
+    ring(c, t, sb, 0, 0, 46, 11, 14, 22, gate=slits([("left", 19, 3)], (8, 8)))
+    c.box(13, 0, 13, 20, 58, 20, db,
+          paint=slits([("left", 9, 12), ("right", 9, 12), ("left", 9, 28), ("right", 9, 28)], (2, 6)))
+    merlons(c, 13, 58, 13, 20, 20, db, size=3, gap=2)
+    flag(c, t, 22, 58, 22, pole=14, cloth=(13, 8))
 
 
 def build_icon():
-    sprite = fill(SKY)
-    cobble, mossy = vanilla("block/cobblestone.png"), vanilla("block/mossy_cobblestone.png")
-    grass, dirt = vanilla("block/grass_block_top.png"), vanilla("block/dirt.png")
-    for y in range(GROUND, 16):
-        for x in range(16):
-            sprite[y][x] = grass[y][x] if y < GROUND + 2 else dirt[y][x]
-    for y in range(WALL_TOP, GROUND):
-        for x in range(LEFT, RIGHT):
-            sprite[y][x] = cobble[y][x]
-    for x in range(LEFT, RIGHT, 2):            # battlements, every other block
-        sprite[WALL_TOP - 1][x] = cobble[WALL_TOP - 1][x]
-    for x, y in FALLEN:
-        sprite[y][x] = SKY
-    middle = (LEFT + RIGHT) // 2
-    for x in range(middle - 1, middle + 2):    # the gate
-        for y in range(9, GROUND + 1):
-            sprite[y][x] = GATEWAY
-    for x, y in MOSSY:
-        sprite[y][x] = mossy[y][x]
-    return scale(sprite, 8)
+    t = textures()
+    c = Canvas(64, 54)
+    gs, gt, st = t["grass_block_side"], t["grass_top"], t["stone"]
+    c.box(-12, -60, -12, 76, 46, 76, st, st, gt)
+    c.box(-8, -12, -8, 68, 12, 68, gs, gs, gt)
+    castle(c, t)
+    return c.rimmed()
 
 
 if __name__ == "__main__":
-    icon = build_icon()
-    assert len(icon) == 128 and len(icon[0]) == 128, "mod menu icons are 128x128"
-    write_png(OUT, icon)
+    write_png(OUT, build_icon())
