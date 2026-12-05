@@ -3,6 +3,12 @@
     "Castles, every one generated in place rather than pasted from a template: ancient ruins standing where the land calls for them, and villager-built keeps and walls on the edge of about one village in five."
   ],
   "versions": {
+    "1.1.1": [
+      "Names Minicraft among the mods it works with, so mod lists show the castle models it adds alongside it.",
+      "Which villages have a castle and where the old ruins lie are forgotten when the server stops, so a castle from one world is never talked about in the next.",
+      "A mod menu icon: a tall black deepslate keep flying a red flag over a stone ringwall and four corner towers, filling the frame on a grass hilltop.",
+      "Describes itself as ancient castles shaped by their ground and castles villagers raise, not only castles in villages."
+    ],
     "1.1.0": [
       "With Minicraft installed, every castle keeps a model of itself on a plinth, on its great hall's dais or in its middlemost room, and a castle keep and a sandstone citadel turn up in Minicraft's dream as miniatures to find."
     ],
