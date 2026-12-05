@@ -37,7 +37,7 @@ every chunk computes identically.
 
 ## Integrations
 
-Both are wired reflectively; either mod runs alone.
+All three are wired reflectively; each mod runs alone.
 
 - **Village Builder**: three procedural entries (small / medium / large) register through its
   `BuildPlanProvider` API, running the villager-castle designer against the village's terrain, biome
@@ -47,6 +47,10 @@ Both are wired reflectively; either mod runs alone.
 - **Village Quests**: errands (masons, fletchers, farmers, librarians, toolsmiths, occasionally
   anyone) and dialogue gated on the village having a castle; cleric, mason and librarian lines and
   the cleric's bone errand gated on an ancient castle being locatable from the village.
+- **Minicraft**: `MinicraftModels` calls its `DreamMiniatures.standAt` to stand a model of the
+  castle on a plinth at the spot `Plan.model` marks: the great hall's dais (citadel, villager seat),
+  otherwise the room `Plan.modelInARoom` finds nearest the middle. The two dream miniatures are
+  plain templates in `data/village-castles/structure/dream/`.
 
 ## Tuning the landform classifier
 
