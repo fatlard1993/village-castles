@@ -3,7 +3,7 @@
   "id": "village-castles",
   "version": "${version}",
   "name": "Village Castles",
-  "description": "Adds grand, biome-themed castle structures to villages",
+  "description": "Ancient castles shaped by their ground, and castles villagers raise at the village edge",
   "authors": [
     "justfatlard"
   ],
