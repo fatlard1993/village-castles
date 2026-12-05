@@ -299,9 +299,29 @@ public class VillageQuestsIntegration {
         registerUniversalQuest.invoke(null, generator(chance, minReputation, errand));
     }
 
+    /** Marks a call that is not one of Object's own, for the proxy to answer itself. */
+    private static final Object NOT_OBJECTS = new Object();
+
+    /**
+     * The methods every object has, which a proxy is asked like any other: Village Quests keeping
+     * a handler in a map or a set hashes it, and a log line prints it. Left to the handler they
+     * came back null, and hashCode and equals unboxing null threw.
+     */
+    private static Object objectMethod(Object proxy, Method method, Object[] args, String name) {
+        if (method.getDeclaringClass() != Object.class) return NOT_OBJECTS;
+        return switch (method.getName()) {
+            case "equals" -> proxy == args[0];
+            case "hashCode" -> System.identityHashCode(proxy);
+            case "toString" -> name;
+            default -> NOT_OBJECTS;
+        };
+    }
+
     private static Object generator(double chance, int minReputation, Errand errand) {
         return Proxy.newProxyInstance(questGeneratorClass.getClassLoader(), new Class<?>[]{questGeneratorClass},
             (proxy, method, args) -> {
+                Object own = objectMethod(proxy, method, args, "village-castles quest generator");
+                if (own != NOT_OBJECTS) return own;
                 if (!"generate".equals(method.getName())) return null;
                 int reputation = (Integer) args[2];
                 Random random = (Random) args[3];
@@ -418,6 +438,8 @@ public class VillageQuestsIntegration {
 
         Object provider = Proxy.newProxyInstance(dialogueProviderClass.getClassLoader(), new Class<?>[]{dialogueProviderClass},
             (proxy, method, args) -> {
+                Object own = objectMethod(proxy, method, args, "village-castles " + profession + " questions");
+                if (own != NOT_OBJECTS) return own;
                 if (!"getOptions".equals(method.getName())) return new ArrayList<>();
                 Villager villager = (Villager) args[0];
                 int reputation = (Integer) args[2];
@@ -452,6 +474,8 @@ public class VillageQuestsIntegration {
     private static Object handler(Answer answer) {
         return Proxy.newProxyInstance(richHandlerClass.getClassLoader(), new Class<?>[]{richHandlerClass},
             (proxy, method, args) -> {
+                Object own = objectMethod(proxy, method, args, "village-castles reply handler");
+                if (own != NOT_OBJECTS) return own;
                 if (!"handle".equals(method.getName())) return null;
                 return answer.reply((Villager) args[0], (ServerPlayer) args[1], (String) args[2]);
             });
