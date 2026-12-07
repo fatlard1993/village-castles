@@ -3,6 +3,9 @@
     "Castles, every one generated in place rather than pasted from a template: ancient ruins standing where the land calls for them, and villager-built keeps and walls on the edge of about one village in five."
   ],
   "versions": {
+    "1.1.3": [
+      "The demo's guide is Castellan as a villager, where npcd is installed."
+    ],
     "1.1.2": [
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "The castle quests and questions handed to Village Quests answer hashCode, equals and toString rather than throwing when it keeps them in a map or prints them."
