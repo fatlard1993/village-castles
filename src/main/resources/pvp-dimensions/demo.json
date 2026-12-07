@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Castellan", "disguise": "minecraft:villager" },
     "name": "Village Castles",
     "icon": "minecraft:stone_bricks",
     "about": [
