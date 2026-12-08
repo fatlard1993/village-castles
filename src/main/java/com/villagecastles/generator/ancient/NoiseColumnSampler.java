@@ -3,13 +3,9 @@ package com.villagecastles.generator.ancient;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.RandomState;
-
-import java.util.function.Predicate;
 
 /**
  * {@link HeightSampler#worldgen} for noise terrain, reading both heights off one noise column.
@@ -21,8 +17,6 @@ import java.util.function.Predicate;
  */
 final class NoiseColumnSampler implements HeightSampler {
 
-    private static final Predicate<BlockState> COVER = Heightmap.Types.WORLD_SURFACE_WG.isOpaque();
-    private static final Predicate<BlockState> GROUND = Heightmap.Types.OCEAN_FLOOR_WG.isOpaque();
     private static final long UNKNOWN = Long.MIN_VALUE;
 
     private final ChunkGenerator generator;
@@ -53,23 +47,13 @@ final class NoiseColumnSampler implements HeightSampler {
         long both = known.get(key);
         if (both != UNKNOWN) return both;
 
+        // The same two readings ChunkGenerator#getFirstOccupiedHeight makes: the top of anything
+        // (fluid included) for the surface, the top of solid ground for the floor.
         NoiseColumn column = generator.getBaseColumn(x, z, heights, randomState);
-        int surface = heights.getMinY();
-        int floor = heights.getMinY();
-        boolean covered = false;
-        for (int y = heights.getMaxY(); y >= heights.getMinY(); y--) {
-            BlockState state = column.getBlock(y);
-            if (!covered && COVER.test(state)) {
-                surface = y + 1;
-                covered = true;
-            }
-            if (GROUND.test(state)) {
-                floor = y + 1;
-                break;
-            }
-        }
+        int surface = column.topBlockY();
+        int floor = column.findTopSolidBlockY();
 
-        both = ((long) (surface - 1) << 32) | ((floor - 1) & 0xFFFFFFFFL);
+        both = ((long) surface << 32) | (floor & 0xFFFFFFFFL);
         known.put(key, both);
         return both;
     }

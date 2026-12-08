@@ -12,6 +12,10 @@ import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 /**
  * The {@code /village-castles} root. Every castle is generated, none is pasted:
  *
@@ -25,9 +29,10 @@ import java.util.stream.Collectors;
 public class GenerateCastleCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(
+        // Every command here builds or reads at the player. 26.4's requires takes nothing but a
+        // permission level, so each command refuses a source that is not a player itself.
+        dispatcher.register(playersOnly(
             Commands.literal("village-castles")
-                .requires(CommandSourceStack::isPlayer)
                 .then(AncientCastleCommands.ancient())
                 .then(AncientCastleCommands.ancientScan())
                 .then(AncientCastleCommands.villager())
@@ -54,8 +59,29 @@ public class GenerateCastleCommand {
                             + "\n/village-castles list"), false);
                     return 1;
                 }))
-        );
+        ));
 
         VillageCastles.LOGGER.info("Registered /village-castles command");
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> playersOnly(LiteralArgumentBuilder<CommandSourceStack> root) {
+        return (LiteralArgumentBuilder<CommandSourceStack>) gated(root.build());
+    }
+
+    /** This node and everything under it, each command refusing a source that is not a player. */
+    private static ArgumentBuilder<CommandSourceStack, ?> gated(CommandNode<CommandSourceStack> node) {
+        ArgumentBuilder<CommandSourceStack, ?> builder = node.createBuilder();
+        Command<CommandSourceStack> command = node.getCommand();
+        if (command != null) {
+            builder.executes(context -> {
+                if (!context.getSource().isPlayer()) {
+                    context.getSource().sendFailure(Component.translatable("permissions.requires.player"));
+                    return 0;
+                }
+                return command.run(context);
+            });
+        }
+        for (CommandNode<CommandSourceStack> child : node.getChildren()) builder.then(gated(child));
+        return builder;
     }
 }
