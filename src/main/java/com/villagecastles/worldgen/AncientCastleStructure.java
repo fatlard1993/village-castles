@@ -79,7 +79,7 @@ public class AncientCastleStructure extends Structure {
     /** The biome under the anchor, folded to a palette tint. Failure means temperate, not no castle. */
     private static String resolveTint(GenerationContext context, LandformSurvey.Site site) {
         try {
-            Holder<Biome> biome = context.biomeResolver().getNoiseBiome(
+            Holder<Biome> biome = context.noiseBiomeResolver().getNoiseBiome(
                 QuartPos.fromBlock(site.anchor().getX()),
                 QuartPos.fromBlock(site.anchor().getY()),
                 QuartPos.fromBlock(site.anchor().getZ()));

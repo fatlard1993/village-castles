@@ -5,7 +5,6 @@ import com.villagecastles.util.StructureHelper;
 import com.villagecastles.worldgen.CastleGroundsPiece;
 import com.villagecastles.worldgen.VillagerCastlePiece;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -35,6 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Optional;
 
+import net.minecraft.core.HolderGetter;
 /**
  * After a village finishes jigsaw assembly, attach a castle to the village edge.
  *
@@ -126,7 +126,7 @@ public class VillageCastleAttachmentMixin {
     private static final int TERRAIN_SAMPLES = 4;
 
     @Inject(
-        method = "lambda$addPieces$2(Lnet/minecraft/world/level/levelgen/structure/PoolElementStructurePiece;IILnet/minecraft/world/level/levelgen/structure/structures/JigsawStructure$MaxDistance;ILnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/structure/pools/DimensionPadding;ILnet/minecraft/world/level/levelgen/structure/BoundingBox;Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;ZLnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;Lnet/minecraft/world/level/levelgen/WorldgenRandom;Lnet/minecraft/core/Registry;Lnet/minecraft/world/level/levelgen/structure/pools/alias/PoolAliasLookup;Lnet/minecraft/world/level/levelgen/structure/templatesystem/LiquidSettings;Lnet/minecraft/world/level/levelgen/structure/pieces/StructurePiecesBuilder;)V",
+        method = "lambda$addPieces$2(Lnet/minecraft/world/level/levelgen/structure/PoolElementStructurePiece;IILnet/minecraft/world/level/levelgen/structure/structures/JigsawStructure$MaxDistance;ILnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/structure/pools/DimensionPadding;ILnet/minecraft/world/level/levelgen/structure/BoundingBox;Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;ZLnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;Lnet/minecraft/world/level/levelgen/WorldgenRandom;Lnet/minecraft/core/HolderGetter;Lnet/minecraft/world/level/levelgen/structure/pools/alias/PoolAliasLookup;Lnet/minecraft/world/level/levelgen/structure/templatesystem/LiquidSettings;Lnet/minecraft/world/level/levelgen/structure/pieces/StructurePiecesBuilder;)V",
         at = @At("RETURN")
     )
     private static void villagecastles$attachCastle(
@@ -144,7 +144,7 @@ public class VillageCastleAttachmentMixin {
         ChunkGenerator chunkGenerator,
         StructureTemplateManager structureTemplateManager,
         WorldgenRandom chunkRandom,
-        Registry<StructureTemplatePool> poolRegistry,
+        HolderGetter<StructureTemplatePool> poolRegistry,
         PoolAliasLookup aliasLookup,
         LiquidSettings liquidSettings,
         StructurePiecesBuilder collector,

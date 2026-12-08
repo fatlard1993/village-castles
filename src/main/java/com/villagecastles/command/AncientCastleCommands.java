@@ -1,6 +1,6 @@
 package com.villagecastles.command;
 
-import com.mojang.brigadier.arguments.LongArgumentType;
+import net.minecraft.commands.arguments.LongArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.villagecastles.generator.ancient.AncientCastleDesigner;
 import com.villagecastles.generator.ancient.AncientPalette;
@@ -18,10 +18,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.commands.CommandPermissionLevels;
 /**
  * The ancient-castle halves of {@code /village-castles}: worldgen structures are hard to iterate
  * on, so both instruments run the real pipeline against the live world.
@@ -38,8 +39,8 @@ public final class AncientCastleCommands {
 
     private AncientCastleCommands() {}
 
-    private static final java.util.function.Predicate<CommandSourceStack> REQUIRES_OP =
-        source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+    private static final PermissionProviderCheck<CommandSourceStack> REQUIRES_OP =
+        Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS);
 
     public static LiteralArgumentBuilder<CommandSourceStack> ancient() {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("ancient")
@@ -52,9 +53,9 @@ public final class AncientCastleCommands {
                 node.then(Commands.literal(condition.id())
                     .executes(ctx -> build(ctx.getSource(), landform, condition,
                         ctx.getSource().getLevel().getRandom().nextLong()))
-                    .then(Commands.argument("seed", LongArgumentType.longArg())
+                    .then(Commands.argument("seed", LongArgument.longArg())
                         .executes(ctx -> build(ctx.getSource(), landform, condition,
-                            LongArgumentType.getLong(ctx, "seed")))));
+                            LongArgument.getLong(ctx, "seed")))));
             }
             root.then(node);
         }
@@ -80,9 +81,9 @@ public final class AncientCastleCommands {
                 node.then(Commands.literal(biome.id)
                     .executes(ctx -> buildVillager(ctx.getSource(), size, biome.id,
                         ctx.getSource().getLevel().getRandom().nextLong()))
-                    .then(Commands.argument("seed", LongArgumentType.longArg())
+                    .then(Commands.argument("seed", LongArgument.longArg())
                         .executes(ctx -> buildVillager(ctx.getSource(), size, biome.id,
-                            LongArgumentType.getLong(ctx, "seed")))));
+                            LongArgument.getLong(ctx, "seed")))));
             }
             root.then(node);
         }
