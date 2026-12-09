@@ -44,7 +44,7 @@ public final class AncientPalette implements CastlePalette {
         Blocks.MOSSY_STONE_BRICKS.defaultBlockState(),
         Blocks.PODZOL, true, Blocks.SPRUCE_LOG.defaultBlockState());
     public static final Tint SNOWY = new Tint("snowy",
-        Blocks.CALCITE.defaultBlockState(),
+        Blocks.POLISHED_CALCITE_BRICKS.defaultBlockState(),
         Blocks.COBBLED_DEEPSLATE, false, Blocks.SPRUCE_LOG.defaultBlockState());
 
     public final Tint tint;
