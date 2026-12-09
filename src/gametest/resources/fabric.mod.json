@@ -9,7 +9,8 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"com.villagecastles.gametest.SmokeTest",
-			"com.villagecastles.gametest.CastleModels"
+			"com.villagecastles.gametest.CastleModels",
+			"com.villagecastles.gametest.SnowyAncientTrim"
 		]
 	},
 	"depends": {
