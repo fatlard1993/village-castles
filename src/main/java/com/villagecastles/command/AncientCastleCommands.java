@@ -124,7 +124,7 @@ public final class AncientCastleCommands {
 
         String summary = "Raised a villager " + size.id() + " castle (" + biome + ") at "
             + anchor.getX() + ", " + anchor.getY() + ", " + anchor.getZ()
-            + " - seed " + seed + ", " + blocks[0] + " blocks";
+            + ", seed " + seed + ", " + blocks[0] + " blocks";
         source.sendSuccess(() -> Component.literal(summary), true);
         return 1;
     }
@@ -181,7 +181,7 @@ public final class AncientCastleCommands {
 
         String summary = "Raised an ancient " + landform.id() + " (" + condition.id() + ", "
             + tint + ") at " + anchor.getX() + ", " + anchor.getY() + ", " + anchor.getZ()
-            + " - seed " + seed + ", " + stats[0] + " blocks";
+            + ", seed " + seed + ", " + stats[0] + " blocks";
         source.sendSuccess(() -> Component.literal(summary), true);
         if (stats[1] > 0) {
             source.sendFailure(Component.literal("WARNING: " + stats[1]
@@ -199,7 +199,7 @@ public final class AncientCastleCommands {
         String verdict = survey.site()
             .map(site -> site.landform().id() + " (anchor " + site.anchor().toShortString()
                 + ", facing " + site.facing() + ")")
-            .orElse("none - no landform matched");
+            .orElse("none: no landform matched");
         String report = "Landform survey at " + at.getX() + ", " + at.getZ() + ":"
             + "\n inner: min " + survey.innerMin() + " max " + survey.innerMax()
             + " mean " + survey.innerMean() + " relief " + survey.innerRelief()
