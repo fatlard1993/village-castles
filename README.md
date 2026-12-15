@@ -1,6 +1,6 @@
 # Village Castles
 
-Adds two kinds of castle to the world: ancient ones in the wilderness, built to fit the land they stand on, and newer ones villagers have raised at the edge of their villages. Every castle is generated for its site, so no two are the same.
+Castles, each one built for its own ground: a citadel along a plateau's rim, a sea fort with a gate a boat fits through, a lone watchtower on a jagged peak, and newer keeps villagers have raised at the edge of their villages. Every castle is generated for its site, so no two are the same.
 
 - **Ancient castles** stand on high or isolated ground, and the shape of the ground decides the castle:
   - plateau: a citadel walled along the rim
@@ -13,29 +13,8 @@ Adds two kinds of castle to the world: ancient ones in the wilderness, built to 
 - **Condition** is rolled per castle: ruined 50%, crumbling 35%, weathered but standing 15%. The more intact, the better the loot and the bigger the garrison.
 - **Rarity**: about as rare as woodland mansions, any overworld biome, and never within 8 chunks of a village. A site that fits none of the landforms gets no castle.
 - **Garrison**: buried spawner cells, of skeletons (strays in snowy biomes, husks in deserts). Every castle has one; a plateau or hilltop castle has 1-3 in all when crumbling and 3-4 when weathered.
-- **Loot**: a treasury vault under the keep (every landform but the ridge) with emeralds, gold, diamonds, golden apples, eye and vex armor trims, the Relic music disc, rarely an enchanted golden apple. Hall chests (plateau and ridge) hold stronghold library loot on a weathered castle, stronghold corridor loot on a crumbling one, dungeon loot on a ruin. Crypt alcoves (plateau, hilltop and ridge) hold dungeon loot (stronghold corridor on a weathered castle) or suspicious gravel. The courtyard of a ruin has 4-6 more suspicious gravel to brush, a crumbling castle 2-3.
-- **Villager castles** attach to about one village in five as it generates: a small watch keep (40%), a medium walled fort (35%) or a large castle seat (25%), in the village's own plains, desert, savanna, taiga or snowy style. They are furnished, lit, and lived in by villagers who spawn at their beds; the keep chest has weaponsmith loot.
-
-## Finding one
-
-```
-/locate structure village-castles:ancient_castle
-```
-
-Villager castles are part of their village: `/locate structure #minecraft:village` and look at the edge.
-
-## Commands
-
-Run by a player. `list` and `help` are open to everyone; the rest need operator permission (level 2).
-
-| Command | Does |
-|---|---|
-| `/village-castles ancient <landform> [condition [seed]]` | Builds an ancient castle where you stand. The same seed builds the same castle. |
-| `/village-castles villager <size> [biome [seed]]` | Builds a villager castle where you stand. Biome defaults to the one you are in. |
-| `/village-castles list` | Lists the landforms, conditions, sizes and biomes. |
-| `/village-castles help` | Shows the syntax. |
-
-Landforms: `plateau`, `hilltop`, `cliff_face`, `island`, `headland`, `ridge`, `eyrie`. Conditions: `ruined`, `crumbling`, `weathered`, `pristine` (default: rolled from the seed). Sizes: `small`, `medium`, `large`. Biomes: `plains`, `desert`, `savanna`, `taiga`, `snowy`.
+- **Loot**: a treasury vault under the keep (every landform but the ridge) with emeralds, gold, diamonds, golden apples, eye and vex armor trims, the Relic music disc, rarely an enchanted golden apple. The more of a castle still stands, the better its hall and crypt chests; the less, the more suspicious gravel to brush: 4-6 more in a ruin's courtyard, 2-3 in a crumbling castle's.
+- **Villager castles** stand at the edge of about one village in five, attached as it generates: a small watch keep (40%), a medium walled fort (35%) or a large castle seat (25%), in the village's own plains, desert, savanna, taiga or snowy style. They are furnished, lit, and lived in by villagers who spawn at their beds; the keep chest has weaponsmith loot.
 
 ## With other mods
 
@@ -52,16 +31,41 @@ Landforms: `plateau`, `hilltop`, `cliff_face`, `island`, `headland`, `ridge`, `e
 ![A desert village's fort: a roofed keep inside its round sandstone wall](screenshots/villager/desert-fort.png)
 ![An ancient hillfort gone to ruin on its crag above the snow](screenshots/ancient/hillfort.png)
 
-`screenshots/ancient/` has one for each of the seven landforms, and `screenshots/villager/` the keeps and seats villages build.
+## For server owners
 
-## Installing
+### Finding one with commands
+
+```
+/locate structure village-castles:ancient_castle
+```
+
+Villager castles are part of their village: `/locate structure #minecraft:village` and look at the edge.
+
+### Loot tables
+
+Hall chests (plateau and ridge) hold stronghold library loot on a weathered castle, stronghold corridor loot on a crumbling one, dungeon loot on a ruin. Crypt alcoves (plateau, hilltop and ridge) hold dungeon loot (stronghold corridor on a weathered castle) or suspicious gravel.
+
+### Commands
+
+Run by a player. `list` and `help` are open to everyone; the rest need operator permission (level 2).
+
+| Command | Does |
+|---|---|
+| `/village-castles ancient <landform> [condition [seed]]` | Builds an ancient castle where you stand. The same seed builds the same castle. |
+| `/village-castles villager <size> [biome [seed]]` | Builds a villager castle where you stand. Biome defaults to the one you are in. |
+| `/village-castles list` | Lists the landforms, conditions, sizes and biomes. |
+| `/village-castles help` | Shows the syntax. |
+
+Landforms: `plateau`, `hilltop`, `cliff_face`, `island`, `headland`, `ridge`, `eyrie`. Conditions: `ruined`, `crumbling`, `weathered`, `pristine` (default: rolled from the seed). Sizes: `small`, `medium`, `large`. Biomes: `plains`, `desert`, `savanna`, `taiga`, `snowy`.
+
+### Installing
 
 Server-side only, and Pandorical is not needed: players connect with an unmodified client. Singleplayer works too.
 
-## Development
+### Development
 
 Building is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
