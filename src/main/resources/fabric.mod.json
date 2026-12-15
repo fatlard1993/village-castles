@@ -9,7 +9,8 @@
   ],
   "contact": {
     "homepage": "https://github.com/fatlard1993/village-castles",
-    "sources": "https://github.com/fatlard1993/village-castles"
+    "sources": "https://github.com/fatlard1993/village-castles",
+    "issues": "https://github.com/fatlard1993/village-castles/issues"
   },
   "license": "MIT",
   "icon": "assets/village-castles/icon.png",
