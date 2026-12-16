@@ -11,7 +11,7 @@
       "A snowy ancient castle's trim and floors are polished calcite bricks, dressed stone like every other region's, instead of raw calcite."
     ],
     "1.1.4": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin; the console now sees /village-castles and is told it needs a player."
+      "The console now sees /village-castles and is told it needs a player."
     ],
     "1.1.3": [
       "Castellan, a villager, meets you in its demo."
