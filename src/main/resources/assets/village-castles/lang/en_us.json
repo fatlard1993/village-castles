@@ -1,14 +1,4 @@
 {
-  "structure.village-castles.plains_castle": "Plains Castle",
-  "structure.village-castles.desert_castle": "Desert Citadel",
-  "structure.village-castles.savanna_castle": "Savanna Stronghold",
-  "structure.village-castles.taiga_castle": "Nordic Fortress",
-  "structure.village-castles.snowy_castle": "Ice Keep",
-  "structure.village-castles.plains_ruins": "Castle Ruins",
-  "structure.village-castles.desert_ruins": "Desert Ruins",
-  "structure.village-castles.savanna_ruins": "Savanna Ruins",
-  "structure.village-castles.taiga_ruins": "Nordic Ruins",
-  "structure.village-castles.snowy_ruins": "Frozen Ruins",
   "commands.village-castles.error.unknown_biome": "Unknown biome: %s. Valid options: plains, desert, savanna, taiga, snowy",
   "commands.village-castles.error.unknown_size": "Unknown size: %s. Valid options: small, medium, large",
   "commands.village-castles.error.unknown_segment": "Unknown segment type: %s. Valid: straight, corner, gate, tower, terminator",
@@ -61,5 +51,6 @@
   "commands.village-castles.help.workflow_1": "  1. /village-castles exportall  (generates + saves all NBTs)",
   "commands.village-castles.help.workflow_2": "  2. Optionally polish in creative, re-export with /export",
   "commands.village-castles.help.workflow_3": "  3. Rebuild mod: ./gradlew build",
-  "commands.village-castles.help.workflow_4": "  4. /village-castles status to verify"
+  "commands.village-castles.help.workflow_4": "  4. /village-castles status to verify",
+  "structure.village-castles.ancient_castle": "Ancient Castle"
 }
