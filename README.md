@@ -1,6 +1,6 @@
 # Village Castles
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/village-castles"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/village-castles"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Castles, each one built for its own ground: a citadel along a plateau's rim, a sea fort with a gate a boat fits through, a lone watchtower on a jagged peak, and newer keeps villagers have raised at the edge of their villages. Every castle is generated for its site, so no two are the same.
 
