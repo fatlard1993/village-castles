@@ -24,8 +24,6 @@ Castles, each one built for its own ground: a citadel along a plateau's rim, a s
 - **[Minicraft](https://github.com/fatlard1993/minicraft)**: a castle keep and a sandstone citadel turn up in its dream as miniatures to find, and every castle keeps a model of itself on a plinth: on the great hall's dais where it has one, otherwise in the room nearest its middle.
 - **[Village Quests](https://github.com/fatlard1993/village-quests)**: villagers in a village with a castle ask for errands for it (wall stone, arrows, bread, a book, iron, torches) and talk about it, and where an ancient castle is nearby a trusted cleric may send you to bring back a bone from it.
 
-## Screenshots
-
 ![An ancient hillfort in a forest by the sea: a black keep standing over its ringwall](screenshots/ancient/hillfort-forest.png)
 ![A savanna village's castle seat on the riverbank: keep, towers and courtyard](screenshots/villager/savanna-seat.png)
 ![A plateau citadel, walled along the rim it stands on](screenshots/ancient/plateau-citadel.png)
@@ -55,6 +53,7 @@ Run by a player. `list` and `help` are open to everyone; the rest need operator 
 |---|---|
 | `/village-castles ancient <landform> [condition [seed]]` | Builds an ancient castle where you stand. The same seed builds the same castle. |
 | `/village-castles villager <size> [biome [seed]]` | Builds a villager castle where you stand. Biome defaults to the one you are in. |
+| `/village-castles ancientscan` | Reports which landform, if any, the ground where you stand reads as, with the measurements behind the verdict. |
 | `/village-castles list` | Lists the landforms, conditions, sizes and biomes. |
 | `/village-castles help` | Shows the syntax. |
 
@@ -62,7 +61,7 @@ Landforms: `plateau`, `hilltop`, `cliff_face`, `island`, `headland`, `ridge`, `e
 
 ### Installing
 
-Server-side only, and Pandorical is not needed: players connect with an unmodified client. Singleplayer works too.
+Server-side only, with [Fabric API](https://modrinth.com/mod/fabric-api). Pandorical is not needed: players connect with an unmodified client. Singleplayer works too.
 
 ### Development
 
