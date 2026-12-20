@@ -9,7 +9,7 @@ Castles, each one built for its own ground: a citadel along a plateau's rim, a s
 ## The few things worth knowing
 
 - **Ancient castles** stand on high or isolated ground, about as rare as woodland mansions, and the shape of the ground decides the castle: a plateau, a hilltop, a cliff face, an island, a headland, a ridge or a jagged peak.
-- **The more intact, the better the loot and the bigger the garrison.** Every castle has buried spawner cells, and a treasury vault under the keep.
+- **The more intact, the better the loot and the bigger the garrison.** Every castle has buried spawner cells, and every one but a ridge gate a treasury vault under the keep.
 - **Villager castles** stand at the edge of about one village in five, in the village's own style, furnished, lit and lived in by villagers.
 
 ![A savanna village's castle seat on the riverbank: keep, towers and courtyard](screenshots/villager/savanna-seat.jpg)
