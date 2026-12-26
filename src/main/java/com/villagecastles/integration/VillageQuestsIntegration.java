@@ -230,40 +230,40 @@ public class VillageQuestsIntegration {
             if (!inCastleVillage(villager)) return null;
             return switch (biomeOf(villager)) {
                 case "desert" -> fetch(name, villager, Items.SANDSTONE, 8, 4,
-                    "Wind's taken the top course off the wall by the gate. Sandstone. Eight, and I'll dress it myself.");
+                    "The wind's knocked some blocks off the castle wall. Would you bring me 8 sandstone, so I can mend it?");
                 case "taiga" -> fetch(name, villager, Items.SPRUCE_PLANKS, 8, 4,
-                    "The wall by the gate split where the frost got into it. Spruce planks, eight, to sister the beams.");
+                    "The castle wall's cracked in the frost. Would you bring me 8 spruce planks, so I can mend it?");
                 case "snowy" -> fetch(name, villager, Items.COBBLESTONE, 8, 4,
-                    "Ice heaved the wall by the gate again. Cobblestone. Eight, before it goes further.");
+                    "The ice has pushed some stones out of the castle wall. Would you bring me 8 cobblestone, so I can mend it?");
                 case "savanna" -> fetch(name, villager, Items.MUD_BRICKS, 8, 4,
-                    "The wall by the gate cracked in the heat. Mud bricks. Eight, and I'll pack them wet.");
+                    "The castle wall's cracked in the heat. Would you bring me 8 mud bricks, so I can mend it?");
                 default -> fetch(name, villager, Items.STONE_BRICKS, 8, 4,
-                    "The wall's down a course by the gate. Stone bricks. Eight would see it right.");
+                    "Some stones have come out of the castle wall. Would you bring me 8 stone bricks, so I can mend it?");
             };
         });
 
         profession("fletcher", 0.08, 4, (villager, name, reputation, random) -> {
             if (!inCastleVillage(villager)) return null;
             return fetch(name, villager, Items.ARROW, 12, 4,
-                "Nobody's stood on that wall with a bow in a year, and the night somebody has to, there won't be an arrow up there. A dozen.");
+                "I want to keep some arrows at the castle, in case pillagers come. Would you bring me 12?");
         });
 
         profession("farmer", 0.08, 4, (villager, name, reputation, random) -> {
             if (!inCastleVillage(villager)) return null;
             return fetch(name, villager, Items.BREAD, 8, 4,
-                "More of us sleep in the keep now than in my house, and they all come down hungry. Bread. Eight loaves.");
+                "I want to make a big breakfast for everybody at the castle. Would you bring me 8 bread?");
         });
 
         profession("librarian", 0.08, 5, (villager, name, reputation, random) -> {
             if (!inCastleVillage(villager)) return null;
             return fetch(name, villager, Items.BOOK, 1, 5,
-                "Whoever built the keep is going to be nobody's grandfather soon. I want it written down while somebody still remembers. A book. I've the ink.");
+                "I want to write down everything I know about our castle, so that nobody forgets it. Would you bring me a book?");
         });
 
         profession("toolsmith", 0.08, 4, (villager, name, reputation, random) -> {
             if (!inCastleVillage(villager)) return null;
             return fetch(name, villager, Items.IRON_INGOT, 3, 4,
-                "The gate's hinges are rust and hope. Three ingots and I'll forge new ones.");
+                "The hinges on the castle gate have gone rusty. Would you bring me 3 iron ingots, so I can make new ones?");
         });
 
         // The old place. Rare, late, and only where there is one.
@@ -272,16 +272,17 @@ public class VillageQuestsIntegration {
             BlockPos ruins = ruinsNear(villager);
             if (ruins == null) return null;
             String direction = directionTo(villager.blockPosition(), ruins);
+            int away = (int) Math.round(Math.hypot(ruins.getX() - villager.getX(), ruins.getZ() - villager.getZ()) / 50.0) * 50;
             return fetch(name, villager, Items.BONE, 1, 6,
-                "There's a place out to the " + direction + " the old ones built. Something still walks in it at night, and it isn't ours. "
-                    + "If you go, bring me a bone from it. I want to know what they were.");
+                "There's a ruined castle about " + away + " blocks " + direction + " of here, and monsters walk around in it at night. "
+                    + "Would you bring me a bone from one of the skeletons there? I'd love to know who they were!");
         });
 
         // Anyone in a castle village.
         universal(0.06, 3, (villager, name, reputation, random) -> {
             if (!inCastleVillage(villager)) return null;
             return fetch(name, villager, Items.TORCH, 8, 3,
-                "It's black inside the keep after dark, and dark is how things get in. Torches. Eight.");
+                "It's so dark inside the castle at night, and I'm scared that monsters will come. Would you bring me 8 torches?");
         });
     }
 
