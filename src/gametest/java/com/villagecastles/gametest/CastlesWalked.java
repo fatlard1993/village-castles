@@ -54,8 +54,11 @@ public final class CastlesWalked implements FabricClientGameTest {
 				Plan plan = AncientCastleDesigner.draw(site, condition, land, "temperate", seed, drawing);
 				walk(faults, "citadel " + condition.id() + " " + seed, plan, land, 2, 0);
 			}
-			var site = new VillagerCastleDesigner.Site(new BlockPos(0, 70, 0), VillagerCastleDesigner.Size.LARGE, Direction.SOUTH);
-			walk(faults, "seat " + seed, VillagerCastleDesigner.draw(site, land, "plains", seed, drawing), land, 2, 8);
+			for (VillagerCastleDesigner.Size size : VillagerCastleDesigner.Size.values()) {
+				var site = new VillagerCastleDesigner.Site(new BlockPos(0, 70, 0), size, Direction.SOUTH);
+				int beds = switch (size) { case SMALL -> 2; case MEDIUM -> 4; case LARGE -> 8; };
+				walk(faults, size.id() + " village castle " + seed, VillagerCastleDesigner.draw(site, land, "plains", seed, drawing), land, size == VillagerCastleDesigner.Size.LARGE ? 2 : 1, beds);
+			}
 		}
 		return faults;
 	}

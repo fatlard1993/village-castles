@@ -28,7 +28,7 @@ public final class SeatGenerator {
         int cx = anchor.getX(), cz = anchor.getZ();
         int level = mason.groundUnder(Shape.square(cx, cz, 12), 0.6);
         Shape outline = Ward.fit(land, cx, cz, level, 19, 21, 3, 1, random);
-        Ward ward = new Ward(mason, outline, level, front, new Ward.Build(6, 3, 5, 4, 8, 99, false));
+        Ward ward = new Ward(mason, outline, level, front, new Ward.Build(6, 3, 5, 4, 8, 99, false, true));
         ward.raise(random, true);
 
         int side = random.nextBoolean() ? 1 : -1;
@@ -55,7 +55,7 @@ public final class SeatGenerator {
             if (house != null) break;
         }
         if (hall != null) Halls.great(ward, hall, plan, BuiltInLootTables.VILLAGE_WEAPONSMITH);
-        if (house != null) household(ward, house, voice);
+        if (house != null) household(ward, house, voice, 6);
 
         Ward.Plot shed = ward.plot(5, 8, 6, random);
         if (shed != null) Halls.leanTo(ward, shed, 0, random);
@@ -66,16 +66,16 @@ public final class SeatGenerator {
         Settle.joints(plan);
     }
 
-    /** Six beds in two rows, heads to the walls. */
-    private static void household(Ward ward, Ward.Plot plot, VillagerVoice voice) {
+    /** Beds along the walls, heads to them, as many as the garrison has. */
+    static void household(Ward ward, Ward.Plot plot, VillagerVoice voice, int most) {
         Mason m = ward.mason;
         VillagerPalette p = voice.palette();
         Room r = Halls.shell(ward, plot, 5, 4, voice.slateStone());
         int level = ward.level, beds = 0;
         Shape inside = plot.shape().shrink(1);
         for (Run run : inside.runs()) {
-            if (run.length() < 8) continue;
-            for (int u = 0; u < run.length() && beds < 6; u += 2) {
+            if (run.length() < (most > 2 ? 8 : 4)) continue;
+            for (int u = 0; u < run.length() && beds < most; u += 2) {
                 int x = run.x(u), z = run.z(u);
                 if (r.nearDoor(x, z, 2) || r.nearDoor(run.x(u, -1), run.z(u, -1), 2)) continue;
                 KitFurnish.bed(m.plan, new BlockPos(run.x(u, -1), level, run.z(u, -1)), run.out(), p.bed());

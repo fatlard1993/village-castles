@@ -2,7 +2,9 @@ package com.villagecastles.generator.villager;
 
 import com.villagecastles.generator.BiomePalette;
 import com.villagecastles.generator.Drawing;
+import com.villagecastles.generator.build.FortGenerator;
 import com.villagecastles.generator.build.SeatGenerator;
+import com.villagecastles.generator.build.WatchGenerator;
 import com.villagecastles.generator.ancient.HeightField;
 import com.villagecastles.generator.ancient.Plan;
 import com.villagecastles.generator.ancient.PlanPasses;
@@ -52,13 +54,19 @@ public final class VillagerCastleDesigner {
     }
 
     public static Plan draw(Site site, HeightField terrain, String biomeId, long seed, Drawing drawing) {
-        boolean redrawn = drawing == Drawing.SECOND && site.size() == Size.LARGE;
+        boolean redrawn = drawing == Drawing.SECOND;
         VillagerPalette palette = VillagerPalette.of(BiomePalette.fromId(biomeId), seed);
         Plan plan = new Plan();
         RandomSource random = RandomSource.create(seed);
         switch (site.size()) {
-            case SMALL -> VillagerKeepGenerator.draw(plan, site, terrain, palette, random);
-            case MEDIUM -> VillagerFortGenerator.draw(plan, site, terrain, palette, random);
+            case SMALL -> {
+                if (redrawn) WatchGenerator.draw(plan, site.anchor(), site.entrance(), terrain, palette, random);
+                else VillagerKeepGenerator.draw(plan, site, terrain, palette, random);
+            }
+            case MEDIUM -> {
+                if (redrawn) FortGenerator.draw(plan, site.anchor(), site.entrance(), terrain, palette, random);
+                else VillagerFortGenerator.draw(plan, site, terrain, palette, random);
+            }
             case LARGE -> {
                 if (redrawn) SeatGenerator.draw(plan, site.anchor(), site.entrance(), terrain, palette, random);
                 else VillagerSeatGenerator.draw(plan, site, terrain, palette, random);

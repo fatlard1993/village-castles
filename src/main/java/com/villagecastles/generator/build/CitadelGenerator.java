@@ -32,7 +32,7 @@ public final class CitadelGenerator {
         int level = mason.groundUnder(Shape.square(cx, cz, 16), 0.6);
 
         Shape outline = Ward.fit(land, cx, cz, level, 21, 27, 4, 4, random);
-        Ward ward = new Ward(mason, outline, level, front, new Ward.Build(10, 4, 7, 6, 9, 34, true));
+        Ward ward = new Ward(mason, outline, level, front, new Ward.Build(10, 4, 7, 6, 9, 34, true, true));
         ward.raise(random, true);
 
         // The keep stands across the back wall, off to one side, so the road from the gate runs past it.

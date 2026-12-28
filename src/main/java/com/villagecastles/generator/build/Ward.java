@@ -21,7 +21,7 @@ public final class Ward {
     public record Tower(int x, int z, Shape shape, int top) {}
 
     /** The measures that make a wall one people's and not the other's. */
-    public record Build(int wallHeight, int towerHalf, int towerRise, int gateRise, int bay, int flank, boolean capped) {}
+    public record Build(int wallHeight, int towerHalf, int towerRise, int gateRise, int bay, int flank, boolean capped, boolean turrets) {}
 
     public static final int THICK = 3;
 
@@ -137,7 +137,7 @@ public final class Ward {
             int[] c = stands.get(i);
             // The corners are square and may carry a spire; the ones between are round and fight from the top.
             boolean round = !isCorner(corners, c);
-            tower(c[0], c[1], round, build.towerRise() + (i == tall ? 4 : round ? -2 : 0), roofed && !round && (i == tall || random.nextInt(5) == 0));
+            tower(c[0], c[1], round, build.towerRise() + (i == tall ? 4 : round ? -2 : 0), roofed && !round && (i == tall || build.turrets() && random.nextInt(5) == 0));
         }
         gatehouse(roofed);
         taken = towerGround;
@@ -250,8 +250,10 @@ public final class Ward {
     private void gatehouse(boolean roofed) {
         Run r = gateRun;
         int g = gateAt, top = walk + build.gateRise(), arch = Math.min(5, build.wallHeight() - 2);
-        Shape body = Site.span(r, g - 5, g + 5, -5, 1);
-        Shape left = Site.span(r, g - 7, g - 3, 0, 4), right = Site.span(r, g + 3, g + 7, 0, 4);
+        int half = build.turrets() ? 5 : 4;
+        Shape body = Site.span(r, g - half, g + half, -5, 1);
+        // A lesser gate has no turrets: what stands for them lies inside it, and a roof goes over the lot.
+        Shape left = build.turrets() ? Site.span(r, g - 7, g - 3, 0, 4) : Site.span(r, g - 1, g, 0, 0), right = build.turrets() ? Site.span(r, g + 3, g + 7, 0, 4) : left;
         Shape whole = body.and(left).and(right);
         whole.each((x, z) -> {
             int ground = mason.land.surfaceY(x, z);
@@ -266,11 +268,11 @@ public final class Ward {
         mason.batter(whole, 3, level + 1);
         mason.quoins(whole, level + 1, top - 1);
         mason.string(whole, walk);
-        mason.crown(whole, top, build.capped());
+        if (build.turrets()) mason.crown(whole, top, build.capped());
         mason.floor(whole.shrink(1), top);
 
         for (Run run : whole.runs()) {
-            if (run.out() == r.out() && run.length() == 5) {
+            if (build.turrets() && run.out() == r.out() && run.length() == 5) {
                 mason.loop(run, 2, walk + 2, 1);
                 mason.loop(run, 2, level + 4, 1);
             }
@@ -285,7 +287,7 @@ public final class Ward {
         mason.doorway(back, back.length() / 2, level, 3, arch, 1);
         mason.doorway(face, face.length() / 2, level, 3, arch, deep);
         for (int w = -1; w <= 1; w++) {
-            for (int h = arch - 1; h <= arch; h++) mason.set(r.x(g + w, 0), level + h, r.z(g + w, 0), mason.voice.grate());
+            for (int h = Math.max(3, arch - 1); h <= arch; h++) mason.set(r.x(g + w, 0), level + h, r.z(g + w, 0), mason.voice.grate());
         }
         mason.window(face, face.length() / 2, walk + 2, 1, 3, 1);
         mason.window(back, back.length() / 2, walk + 2, 1, 3, 1);
@@ -301,10 +303,15 @@ public final class Ward {
                 }
             }
         }
-        int lx = r.x(g - 4, -4), lz = r.z(g - 4, -4);
-        mason.ladder(lx, lz, r.out().getOpposite(), walk + 1, top);
-        mason.set(lx, top + 1, lz, Mason.AIR);
-        for (Shape turret : List.of(left, right)) {
+        if (build.turrets()) {
+            int lx = r.x(g - 4, -4), lz = r.z(g - 4, -4);
+            mason.ladder(lx, lz, r.out().getOpposite(), walk + 1, top);
+            mason.set(lx, top + 1, lz, Mason.AIR);
+        } else {
+            Roofs.gable(mason, body, top, r.along().getAxis() == Direction.Axis.X, mason.voice.roofStone(), mason.voice.slateStone(), at -> mason.voice.infill(at[0], at[1], at[2]));
+            weak.add(new Ruin.Weak(body.midX(), body.midZ(), level, top - level));
+        }
+        for (Shape turret : build.turrets() ? List.of(left, right) : List.<Shape>of()) {
             int up = top + 3;
             mason.wall(turret, 1, top + 1, up);
             mason.clear(turret.shrink(1), top + 1, up);
