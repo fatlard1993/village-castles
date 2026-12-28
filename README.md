@@ -2,17 +2,17 @@
 
 <a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/village-castles"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
-Castles, each one built for its own ground: a citadel along a plateau's rim, a sea fort with a gate a boat fits through, a lone watchtower on a jagged peak, and newer keeps villagers have raised at the edge of their villages. Every castle is generated for its site, so no two are the same.
+Castles, each one built for its own ground: a citadel along a plateau's rim, a sea fort with a pier to land at, a lone tower with a fire at the top on a jagged peak, and newer keeps villagers have raised at the edge of their villages. Every castle is generated for its site, so no two are the same.
 
-![An ancient hillfort in a forest by the sea: a black keep standing over its ringwall](screenshots/ancient/hillfort-forest.jpg)
+![An ancient hilltop fort above a snowy wood: a green-roofed great tower inside its walls](screenshots/ancient/hillfort-forest.jpg)
 
 ## The few things worth knowing
 
 - **Ancient castles** stand on high or isolated ground, about as rare as woodland mansions, and the shape of the ground decides the castle: a plateau, a hilltop, a cliff face, an island, a headland, a ridge or a jagged peak.
-- **The more intact, the better the loot and the bigger the garrison.** Every castle has buried spawner cells, and every one but a ridge gate a treasury vault under the keep.
+- **The more intact, the better the loot and the bigger the garrison.** Every castle has buried spawner cells, and every one but a ridge gate a strongroom under the keep that a puzzle opens.
 - **Villager castles** stand at the edge of about one village in five, in the village's own style, furnished, lit and lived in by villagers.
 
-![A savanna village's castle seat on the riverbank: keep, towers and courtyard](screenshots/villager/savanna-seat.jpg)
+![A plains village's castle seat: a timbered manor, halls and a bunkhouse inside a towered wall](screenshots/villager/castle-seat.jpg)
 
 ## Learn more
 

@@ -15,16 +15,17 @@ targets live in `gradle.properties` and `fabric.mod.json`.
 ## How it generates
 
 Every castle is generated in code; there are no templates. Ancient and villager castles share one
-architectural grammar (keeps with corner pilasters and string courses, merlon-and-slab coping,
-gatehouse arches). Ancient castles use deepslate-and-slate masonry with a regional accent stone
+architectural grammar, the kit in `generator/build/`: `Shape` (footprints and their faces), `Mason`
+(walls, openings, crowns, stairs), `Ward` (a walled yard with towers and a gate), `Keep`, `Donjon`,
+`Halls`, `Manor`, `Roofs`, `Lock` and `Chamber` (the puzzle strongroom), `Ruin` (what fell). Ancient castles use deepslate-and-slate masonry with a regional accent stone
 (tuff, cut sandstone, mud brick, mossy stone brick, calcite); villager castles use the biome's own
 timber and stone at condition PRISTINE.
 
 A castle is drawn once into a deterministic block plan (an ordered position->state map plus chests,
 spawners and dig sites) from a seed and a serialized terrain sample, and each chunk writes the subset
-that lands inside it, so a castle spanning many chunks assembles in any generation order. Decay
-happens while drawing, never as a post-pass: erosion and collapse heights come from position hashes
-every chunk computes identically.
+that lands inside it, so a castle spanning many chunks assembles in any generation order. A castle
+is drawn whole and then ruined (`Ruin`) inside the plan, from its own seed, before any chunk takes its
+share, so every chunk sees the same breaks.
 
 - Wilderness placement: `village-castles:ancient_castle`, structure-set spacing 48 / separation 20,
   thinned by `LandformSurvey` rejecting sites, and refused within 8 chunks of a predicted village
@@ -32,8 +33,10 @@ every chunk computes identically.
 - Village attachment (`VillageCastleAttachmentMixin`) runs after jigsaw assembly with a per-side
   terrain survey, 20% of villages, sizes 40/35/25. `CastleGroundsPiece` underfills the footprint
   and spawns the villagers at bed heads.
-- Keep spiral stairs cut a helical two-block stairwell above each tread so they climb through the
-  six-block floors.
+- A castle keeps the drawing it was begun with. A piece saves which `Drawing` drew it, and one saved
+  by 1.1.11 or earlier saves nothing and is finished by the first drawings, so the old generators in
+  `generator/ancient/` and `generator/villager/` are frozen: `PartlyMade` holds them to what 1.1.11
+  drew, block for block.
 
 ## Integrations
 

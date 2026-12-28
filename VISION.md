@@ -19,9 +19,9 @@ A player crests a ridge and sees a dark curtain wall wrapping a plateau's rim, b
 over uneven footings, moss on the stone, a keep with slate-spired turrets. Nobody lives there.
 The garrison that never left is skeletons in the crypt; the treasury is still under the keep.
 This is a landmark - roughly woodland-mansion rare, and the terrain chose the site: plateaus get
-citadels, hilltops get ringforts, cliffs get holds carved into the face, islands get sea forts,
-headlands get neck-walled promontory forts, ridges get wall-holds, jagged peaks get lone beacon
-eyries. Condition is rolled per site - half are ruins, a third are crumbling, and the rare
+citadels, hilltops get ringforts, steep slopes get holds that climb them, islands get sea forts
+with a pier, headlands get neck-walled promontory forts, ridges get a gate astride the road,
+jagged peaks get lone beacon eyries. Condition is rolled per site - half are ruins, a third are crumbling, and the rare
 weathered-but-standing find is the jackpot, still fully garrisoned.
 
 Days later the player finds a plains village with a small stone watch keep behind the smith's
@@ -39,17 +39,21 @@ fortifications.
 
 What makes the two lineages kin is a shared architectural vocabulary, implemented once:
 
-- **Keeps** - square or round, plinth pads proud of the walls, corner pilasters that never
-  erode, a string course at every storey line, arrow slits, a corbelled crown, an inset roof.
-- **Curtain walls** - every column footed on its own ground, merlon-and-slab coping, terrain
-  writing the silhouette.
-- **Gates** - arches with dressed rims; monumental trilithons for the ancients, hung wooden
-  doors for the villagers.
-- **The program** - halls, wells, crypts, stair towers, vaults.
+- **Keeps and towers** - a sloped foot, corner stones long and short by turns, a string course at
+  every storey line, dressed arrow loops, a corbelled crown, a steep roof or an open deck, and
+  stairs inside that go all the way up.
+- **Curtain walls** - three thick with a walk along the top that opens into the towers, footed on
+  their own ground, buttressed in even bays.
+- **Gates** - a passage under a raised grate with a guardroom over it, turreted where the castle
+  is great enough.
+- **The program** - halls, wells, crypts, stair towers, strongrooms behind a puzzle.
+- **Ruin** - a castle is drawn whole and then broken: walls breach in a few places, what stood over
+  the breach comes down, and the stones lie in a heap under it. Nothing hangs in the air, and the
+  way to every chest stays open.
 
 What separates them is voice. Ancients: deepslate body, slate roofs, a regional accent stone in
 the trim (tuff / cut sandstone / mud brick / mossy stone brick / calcite), soul-lantern light,
-decay drawn in (erosion bites, collapsed roofs, moss and vines), loot guarded by spawners.
+decay drawn in, loot guarded by spawners.
 Villagers: the biome's 21-slot material vocabulary, timber roofs, torch light, condition
 PRISTINE, furniture, beds - and the beds are load-bearing: the grounds piece spawns the garrison
 at bed heads, and Village Builder's villagers claim them.
@@ -60,7 +64,7 @@ One discipline everywhere: a castle is a **plan** - an ordered block map plus ch
 and digs - drawn deterministically from a seed and a serialized height field. Worldgen pieces
 rebuild the identical plan in every overlapping chunk and write only their slice; the debug
 commands and Village Builder's build path place the same plans through the same code. Decay is
-computed while drawing (position-hashed, chunk-order independent), never swept afterwards.
+part of the plan (from the castle's own seed, chunk-order independent), never swept afterwards.
 Finishing passes make physics agree with intent: lanterns end supported or gone, chests always
 get footing, canopies are stripped whole so no tree is ever bisected by a wall.
 
