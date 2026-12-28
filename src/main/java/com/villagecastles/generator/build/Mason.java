@@ -263,10 +263,20 @@ public final class Mason {
 
     /** The way up to a door from wherever the ground is, and the ground cut back where it stands in the way. */
     public void steps(Run run, int u, int floorY, int width) {
+        steps(run, u, floorY, width, 14);
+    }
+
+    /** How far out from a middle steps going down one for one would meet the ground, or {@code most} if they do not. */
+    public int descent(int x, int z, Direction out, int from, int floorY, int most) {
+        for (int v = 1; v < most; v++) if (land.surfaceY(x + out.getStepX() * (from + v), z + out.getStepZ() * (from + v)) >= floorY - v) return v;
+        return most;
+    }
+
+    public void steps(Run run, int u, int floorY, int width, int most) {
         int from = u - width / 2;
         for (int w = from; w < from + width; w++) {
             int level = floorY;
-            for (int v = 1; v <= 14; v++) {
+            for (int v = 1; v <= most; v++) {
                 int x = run.x(w, v), z = run.z(w, v);
                 BlockState built = get(x, level, z);
                 int ground = land.surfaceY(x, z);
@@ -331,6 +341,11 @@ public final class Mason {
     }
 
     // ------------------------------------------------------------------------------ within
+
+    /** A floor somebody has to cross to get anywhere: no heap of fallen stones comes to rest on it. */
+    public void crossing(Shape inside, int y) {
+        inside.each((x, z) -> kept.add(new BlockPos(x, y + 1, z)));
+    }
 
     public void floor(Shape inside, int y) {
         inside.each((x, z) -> set(x, y, z, voice.floorAt(x, y, z)));

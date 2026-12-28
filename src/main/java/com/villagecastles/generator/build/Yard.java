@@ -69,13 +69,23 @@ final class Yard {
 
     /** Ground worth brushing, only ever where there is open yard over it. */
     static void digs(Ward ward, Plan plan, Condition condition, RandomSource random) {
+        digs(ward.court, ward::free, ward.level, plan, condition, random);
+    }
+
+    static void digs(Shape open, int level, Plan plan, Condition condition, RandomSource random) {
+        digs(open, open::has, level, plan, condition, random);
+    }
+
+    private interface Open { boolean at(int x, int z); }
+
+    private static void digs(Shape within, Open open, int level, Plan plan, Condition condition, RandomSource random) {
         int count = condition.minDigs + (condition.maxDigs > condition.minDigs ? random.nextInt(condition.maxDigs - condition.minDigs + 1) : 0);
         for (int tries = 0; count > 0 && tries < 200; tries++) {
-            int x = ward.court.minX() + random.nextInt(ward.court.maxX() - ward.court.minX() + 1);
-            int z = ward.court.minZ() + random.nextInt(ward.court.maxZ() - ward.court.minZ() + 1);
+            int x = within.minX() + random.nextInt(within.maxX() - within.minX() + 1);
+            int z = within.minZ() + random.nextInt(within.maxZ() - within.minZ() + 1);
             boolean rare = random.nextInt(10) < 3;
-            if (!ward.free(x, z)) continue;
-            plan.dig(new BlockPos(x, ward.level, z), Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(),
+            if (!open.at(x, z)) continue;
+            plan.dig(new BlockPos(x, level, z), Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(),
                 rare ? BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE : BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON);
             count--;
         }

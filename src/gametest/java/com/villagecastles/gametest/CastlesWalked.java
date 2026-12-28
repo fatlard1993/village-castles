@@ -50,9 +50,11 @@ public final class CastlesWalked implements FabricClientGameTest {
 		HeightField land = PartlyMade.land();
 		for (long seed : SEEDS) {
 			for (Condition condition : new Condition[] {Condition.WEATHERED, Condition.CRUMBLING, Condition.RUINED}) {
-				var site = new LandformSurvey.Site(Landform.PLATEAU, new BlockPos(0, 70, 0), Landform.PLATEAU.radius, Direction.SOUTH);
-				Plan plan = AncientCastleDesigner.draw(site, condition, land, "temperate", seed, drawing);
-				walk(faults, "citadel " + condition.id() + " " + seed, plan, land, 2, 0);
+				for (Landform landform : Landform.values()) {
+					var site = new LandformSurvey.Site(landform, new BlockPos(0, 70, 0), landform.radius, Direction.SOUTH);
+					Plan plan = AncientCastleDesigner.draw(site, condition, land, "temperate", seed, drawing);
+					walk(faults, landform.id() + " castle " + condition.id() + " " + seed, plan, land, landform == Landform.PLATEAU ? 2 : 1, 0);
+				}
 			}
 			for (VillagerCastleDesigner.Size size : VillagerCastleDesigner.Size.values()) {
 				var site = new VillagerCastleDesigner.Site(new BlockPos(0, 70, 0), size, Direction.SOUTH);

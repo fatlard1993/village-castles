@@ -76,19 +76,26 @@ final class Keep {
         for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { int[] p = at.apply(a, b); mason.set(p[0], floors[3] + 1, p[1], a == 0 && b == 0 ? trim : v.trimStone().slab()); }
         mason.set(cx, floors[3] + 2, cz, v.lantern());
         for (int a : new int[] {-3, 3}) for (int b : new int[] {-1, 1}) { int[] p = at.apply(a, b); mason.set(p[0], floors[3] + 1, p[1], Blocks.DECORATED_POT.defaultBlockState()); }
-        // The undercroft: four pillars about the strongroom, whose door faces away from the crypt.
+        vault(mason, cx, cz, floors[0], floors[1] - floors[0], cryptWay.getOpposite(), chamber, answer);
+    }
+
+    /** An undercroft at least thirteen across: four pillars about a strongroom, and the puzzle that holds it shut. */
+    static void vault(Mason mason, int cx, int cz, int floor, int storey, Direction out, Chamber chamber, boolean[] answer) {
         for (int a : new int[] {-4, 4}) for (int b : new int[] {-4, 4}) {
-            int[] p = at.apply(a, b);
-            for (int y = floors[0] + 1; y < floors[1]; y++) mason.set(p[0], y, p[1], v.monolith());
+            for (int y = floor + 1; y < floor + storey; y++) mason.set(cx + a, y, cz + b, mason.voice.monolith());
         }
-        Lock lock = new Lock(mason, cx, cz, floors[0], cryptWay.getOpposite());
-        lock.raise(floors[1] - floors[0]);
+        Lock lock = new Lock(mason, cx, cz, floor, out);
+        lock.raise(storey);
         chamber.set(lock, answer);
         mason.plan.chest(lock.at(0, 3, 1), lock.out, AncientCastleDesigner.TREASURY);
     }
 
     /** A lantern on a length of chain. */
     private void hang(int x, int y, int z, int links) {
+        hang(mason, x, y, z, links);
+    }
+
+    static void hang(Mason mason, int x, int y, int z, int links) {
         for (int i = 0; i < links; i++) mason.set(x, y - i, z, Blocks.IRON_CHAIN.defaultBlockState());
         mason.set(x, y - links, z, mason.voice.lantern());
     }

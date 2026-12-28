@@ -2,7 +2,13 @@ package com.villagecastles.generator.ancient;
 
 import com.villagecastles.VillageCastles;
 import com.villagecastles.generator.Drawing;
+import com.villagecastles.generator.build.BarrierGenerator;
 import com.villagecastles.generator.build.CitadelGenerator;
+import com.villagecastles.generator.build.HillsideGenerator;
+import com.villagecastles.generator.build.EyrieTowerGenerator;
+import com.villagecastles.generator.build.PromontoryGenerator;
+import com.villagecastles.generator.build.RingfortGenerator;
+import com.villagecastles.generator.build.SeaFortGenerator;
 import com.villagecastles.generator.ancient.LandformSurvey.Site;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +34,8 @@ public final class AncientCastleDesigner {
     public static final ResourceKey<LootTable> TREASURY = ResourceKey.create(Registries.LOOT_TABLE,
         Identifier.fromNamespaceAndPath(VillageCastles.MOD_ID, "chests/ancient_treasury"));
 
+    private static final java.util.Set<Landform> REDRAWN = java.util.EnumSet.allOf(Landform.class);
+
     public static Plan draw(Site site, Condition condition, HeightField terrain, String tintId,
                             long shapeSeed) {
         return draw(site, condition, terrain, tintId, shapeSeed, Drawing.SECOND);
@@ -35,7 +43,7 @@ public final class AncientCastleDesigner {
 
     public static Plan draw(Site site, Condition condition, HeightField terrain, String tintId,
                             long shapeSeed, Drawing drawing) {
-        boolean redrawn = drawing == Drawing.SECOND && site.landform() == Landform.PLATEAU;
+        boolean redrawn = drawing == Drawing.SECOND && REDRAWN.contains(site.landform());
         AncientPalette palette = AncientPalette.forTint(tintId, condition, shapeSeed);
         Plan plan = new Plan();
         RandomSource random = RandomSource.create(shapeSeed);
@@ -44,12 +52,30 @@ public final class AncientCastleDesigner {
                 if (redrawn) CitadelGenerator.draw(plan, site, terrain, palette, condition, random);
                 else PlateauCitadelGenerator.draw(plan, site, terrain, palette, condition, random);
             }
-            case HILLTOP -> HillfortGenerator.draw(plan, site, terrain, palette, condition, random);
-            case CLIFF_FACE -> CliffHoldGenerator.draw(plan, site, terrain, palette, condition, random);
-            case ISLAND -> IslandFortGenerator.draw(plan, site, terrain, palette, condition, random);
-            case HEADLAND -> HeadlandFortGenerator.draw(plan, site, terrain, palette, condition, random);
-            case RIDGE -> RidgeGateGenerator.draw(plan, site, terrain, palette, condition, random);
-            case EYRIE -> EyrieGenerator.draw(plan, site, terrain, palette, condition, random);
+            case HILLTOP -> {
+                if (redrawn) RingfortGenerator.draw(plan, site, terrain, palette, condition, random);
+                else HillfortGenerator.draw(plan, site, terrain, palette, condition, random);
+            }
+            case CLIFF_FACE -> {
+                if (redrawn) HillsideGenerator.draw(plan, site, terrain, palette, condition, random);
+                else CliffHoldGenerator.draw(plan, site, terrain, palette, condition, random);
+            }
+            case ISLAND -> {
+                if (redrawn) SeaFortGenerator.draw(plan, site, terrain, palette, condition, random);
+                else IslandFortGenerator.draw(plan, site, terrain, palette, condition, random);
+            }
+            case HEADLAND -> {
+                if (redrawn) PromontoryGenerator.draw(plan, site, terrain, palette, condition, random);
+                else HeadlandFortGenerator.draw(plan, site, terrain, palette, condition, random);
+            }
+            case RIDGE -> {
+                if (redrawn) BarrierGenerator.draw(plan, site, terrain, palette, condition, random);
+                else RidgeGateGenerator.draw(plan, site, terrain, palette, condition, random);
+            }
+            case EYRIE -> {
+                if (redrawn) EyrieTowerGenerator.draw(plan, site, terrain, palette, condition, random);
+                else EyrieGenerator.draw(plan, site, terrain, palette, condition, random);
+            }
         }
         // Clearing before growing: strip the canopy over the works, then let our own moss in.
         if (!redrawn) PlanPasses.clearCanopy(plan, terrain);

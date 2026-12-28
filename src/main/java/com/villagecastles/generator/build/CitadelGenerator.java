@@ -42,7 +42,7 @@ public final class CitadelGenerator {
         int u = rear.length() / 2 + side * Math.min(5, Math.max(0, rear.length() / 2 - 14));
         Keep keep = new Keep(mason, Site.span(rear, u - 8, u + 8, -13, 3), level, front);
         ward.take(keep.shape.grow(1));
-        Chamber chamber = Chamber.choose(random);
+        Chamber chamber = Chamber.choose(random, true);
         boolean[] answer = Chamber.answer(random);
         keep.raise(rear.along().getAxis() == right.getAxis() && side > 0 ? rear.along().getOpposite() : rear.along(), chamber, answer);
 

@@ -93,8 +93,9 @@ public enum Chamber {
     /** Whatever of the puzzle is told down the crypt, once the crypt is dug. */
     void clue(Mason mason, BlockPos mouth, Direction into, boolean[] answer) {}
 
-    static Chamber choose(RandomSource random) {
-        return values()[random.nextInt(values().length)];
+    /** One for this castle. A castle with no crypt has nowhere to tell the last of them. */
+    static Chamber choose(RandomSource random, boolean crypt) {
+        return values()[random.nextInt(crypt ? 4 : 3)];
     }
 
     /** One, two or three of the four, so neither leaving everything nor doing everything opens the door. */
