@@ -30,7 +30,7 @@ import java.util.Map;
 public final class BeforeAfter implements FabricClientGameTest {
 
 	/** A view: where the eye is and what it looks at, both from the castle's anchor. */
-	private record View(String name, double x, double y, double z, double tx, double ty, double tz) {}
+	record View(String name, double x, double y, double z, double tx, double ty, double tz) {}
 
 	private final Map<BlockPos, BlockState> before = new LinkedHashMap<>();
 	private Plan standing;
@@ -70,7 +70,7 @@ public final class BeforeAfter implements FabricClientGameTest {
 			if (flat[0] == null) throw new AssertionError("no plains within reach to stand a castle on");
 			BlockPos field = flat[0].below();
 			for (Drawing drawing : Drawing.values()) {
-				raise(context, world, field, false, level -> villager(level, field, drawing));
+				raise(context, world, field, false, level -> villager(level, field, VillagerCastleDesigner.Size.LARGE, drawing));
 				shoot(context, world, field, "seat-" + (drawing == Drawing.FIRST ? "old" : "new"), Direction.SOUTH,
 					new View("air", 36, 34, 42, 0, 4, 0), new View("eye", 10, 3, 40, 0, 9, 0));
 				inside(context, world, field, "seat-" + (drawing == Drawing.FIRST ? "old" : "new") + "-court");
@@ -86,13 +86,13 @@ public final class BeforeAfter implements FabricClientGameTest {
 		return AncientCastleDesigner.draw(site, condition, field, "temperate", 7, drawing);
 	}
 
-	private static Plan villager(ServerLevel level, BlockPos at, Drawing drawing) {
+	static Plan villager(ServerLevel level, BlockPos at, VillagerCastleDesigner.Size size, Drawing drawing) {
 		LandformSurvey.Site site = new LandformSurvey.Site(Landform.HILLTOP, at, 22, Direction.SOUTH);
 		HeightField field = LandformSurvey.sampleField(HeightSampler.live(level), site);
-		return VillagerCastleDesigner.draw(new VillagerCastleDesigner.Site(at, VillagerCastleDesigner.Size.LARGE, Direction.SOUTH), field, "plains", 7, drawing);
+		return VillagerCastleDesigner.draw(new VillagerCastleDesigner.Site(at, size, Direction.SOUTH), field, "plains", 7, drawing);
 	}
 
-	private void raise(ClientGameTestContext context, TestSingleplayerContext world, BlockPos at, boolean ancient, java.util.function.Function<ServerLevel, Plan> draw) {
+	void raise(ClientGameTestContext context, TestSingleplayerContext world, BlockPos at, boolean ancient, java.util.function.Function<ServerLevel, Plan> draw) {
 		// The camera comes first, so the ground is there to be measured.
 		Pictures.look(world.getServer(), Vec3.atCenterOf(at.above(40)), Vec3.atCenterOf(at));
 		Pictures.settle(context, world.getConnection());
@@ -115,7 +115,7 @@ public final class BeforeAfter implements FabricClientGameTest {
 	}
 
 	/** The ground put back as it was, for the next castle to stand on. */
-	private void clear(TestSingleplayerContext world) {
+	void clear(TestSingleplayerContext world) {
 		world.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			// Emptied first, or their loot lies about the next castle's yard.
@@ -151,7 +151,7 @@ public final class BeforeAfter implements FabricClientGameTest {
 	}
 
 	/** Views are given as if the gate faced south, and turned with it. */
-	private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, BlockPos at, String name, Direction gate, View... views) {
+	static void shoot(ClientGameTestContext context, TestSingleplayerContext world, BlockPos at, String name, Direction gate, View... views) {
 		float turn = (float) Math.toRadians(-gate.toYRot());
 		for (View v : views) {
 			Vec3 o = Vec3.atBottomCenterOf(at);

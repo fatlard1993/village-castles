@@ -16,7 +16,8 @@
 			"com.villagecastles.gametest.PartlyMade",
 			"com.villagecastles.gametest.TreesFelled",
 			"com.villagecastles.gametest.SmokeTest",
-			"com.villagecastles.gametest.BeforeAfter"
+			"com.villagecastles.gametest.BeforeAfter",
+			"com.villagecastles.gametest.EveryCastle"
 		]
 	},
 	"depends": {
