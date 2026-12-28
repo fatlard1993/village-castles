@@ -8,13 +8,14 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"com.villagecastles.gametest.BeforeAfter",
 			"com.villagecastles.gametest.Motifs",
-			"com.villagecastles.gametest.SmokeTest",
-			"com.villagecastles.gametest.PartlyMade",
-			"com.villagecastles.gametest.CastlesWalked",
 			"com.villagecastles.gametest.CastleModels",
-			"com.villagecastles.gametest.SnowyAncientTrim"
+			"com.villagecastles.gametest.SnowyAncientTrim",
+			"com.villagecastles.gametest.CastlesWalked",
+			"com.villagecastles.gametest.PartlyMade",
+			"com.villagecastles.gametest.TreesFelled",
+			"com.villagecastles.gametest.SmokeTest",
+			"com.villagecastles.gametest.BeforeAfter"
 		]
 	},
 	"depends": {
