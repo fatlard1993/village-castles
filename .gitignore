@@ -27,3 +27,6 @@ Thumbs.db
 src/main/generated/
 
 .claude/
+
+# Python
+__pycache__/
