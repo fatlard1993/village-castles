@@ -19,8 +19,10 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -162,6 +164,10 @@ public class AncientCastlePiece extends StructurePiece {
             BlockPos pos = entry.getKey();
             if (!clipBox.isInside(pos)) continue;
             level.setBlock(pos, entry.getValue(), StructureHelper.SET_FLAGS);
+            // A comparator keeps what it last read apart from its state: it starts with the reading its state shows.
+            if (entry.getValue().is(Blocks.COMPARATOR) && level.getBlockEntity(pos) instanceof ComparatorBlockEntity reads) {
+                reads.setOutputSignal(entry.getValue().getValue(DiodeBlock.POWERED) ? 15 : 0);
+            }
         }
 
         for (Plan.Model model : plan.models()) {

@@ -42,7 +42,7 @@ final class Keep {
     }
 
     /** What each floor was for. The stair keeps the walls, so everything stands in the room and not round it. */
-    private void rooms(int cx, int cz, int[] floors) {
+    private void rooms(int cx, int cz, int[] floors, Chamber chamber, boolean[] answer) {
         Voice v = mason.voice;
         Direction back = front.getOpposite(), right = front.getClockWise();
         BlockState trim = v.trimStone().block();
@@ -76,20 +76,15 @@ final class Keep {
         for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { int[] p = at.apply(a, b); mason.set(p[0], floors[3] + 1, p[1], a == 0 && b == 0 ? trim : v.trimStone().slab()); }
         mason.set(cx, floors[3] + 2, cz, v.lantern());
         for (int a : new int[] {-3, 3}) for (int b : new int[] {-1, 1}) { int[] p = at.apply(a, b); mason.set(p[0], floors[3] + 1, p[1], Blocks.DECORATED_POT.defaultBlockState()); }
-        // The undercroft: the strongroom at its middle, one way in, facing away from the crypt.
-        Shape strong = Shape.square(cx, cz, 2);
-        Direction way = cryptWay.getOpposite();
-        for (int y = floors[0]; y < floors[1]; y++) { int yy = y; strong.each((x, z) -> mason.set(x, yy, z, yy == floors[0] ? v.dressed() : yy < floors[0] + 5 ? v.dressed() : v.monolith())); }
-        Shape.square(cx, cz, 1).each((x, z) -> { for (int h = 1; h <= 3; h++) mason.set(x, floors[0] + h, z, Mason.AIR); });
-        for (int h = 1; h <= 2; h++) mason.set(cx + way.getStepX() * 2, floors[0] + h, cz + way.getStepZ() * 2, Mason.AIR);
-        mason.set(cx, floors[0] + 1, cz, v.monolith());
-        mason.set(cx + way.getClockWise().getStepX() + cryptWay.getStepX(), floors[0] + 1, cz + way.getClockWise().getStepZ() + cryptWay.getStepZ(), v.lantern());
-        mason.plan.chest(new BlockPos(cx, floors[0] + 2, cz), way, AncientCastleDesigner.TREASURY);
+        // The undercroft: four pillars about the strongroom, whose door faces away from the crypt.
         for (int a : new int[] {-4, 4}) for (int b : new int[] {-4, 4}) {
             int[] p = at.apply(a, b);
             for (int y = floors[0] + 1; y < floors[1]; y++) mason.set(p[0], y, p[1], v.monolith());
-            if (a == b) mason.set(p[0] - Integer.signum(cx - p[0]) * -1, floors[0] + 1, p[1], v.lantern());
         }
+        Lock lock = new Lock(mason, cx, cz, floors[0], cryptWay.getOpposite());
+        lock.raise(floors[1] - floors[0]);
+        chamber.set(lock, answer);
+        mason.plan.chest(lock.at(0, 3, 1), lock.out, AncientCastleDesigner.TREASURY);
     }
 
     /** A lantern on a length of chain. */
@@ -98,7 +93,7 @@ final class Keep {
         mason.set(x, y - links, z, mason.voice.lantern());
     }
 
-    void raise(Direction crypt) {
+    void raise(Direction crypt, Chamber chamber, boolean[] answer) {
         int cx = shape.midX(), cz = shape.midZ();
         int[] floors = {under, level, level + 8, level + 15, level + 21};
         int top = floors[4];
@@ -179,7 +174,7 @@ final class Keep {
         }
         int peak = Roofs.spire(mason, roof, top + 3, 1, mason.voice.roofStone());
         weak.add(new Ruin.Weak(cx, cz, level + 12, 12));
-        rooms(cx, cz, floors);
+        rooms(cx, cz, floors, chamber, answer);
 
     }
 

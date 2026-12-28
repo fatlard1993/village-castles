@@ -12,6 +12,7 @@
 			"com.villagecastles.gametest.CastleModels",
 			"com.villagecastles.gametest.SnowyAncientTrim",
 			"com.villagecastles.gametest.CastlesWalked",
+			"com.villagecastles.gametest.ChambersOpen",
 			"com.villagecastles.gametest.PartlyMade",
 			"com.villagecastles.gametest.TreesFelled",
 			"com.villagecastles.gametest.SmokeTest",

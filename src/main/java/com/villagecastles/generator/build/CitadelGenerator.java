@@ -42,7 +42,9 @@ public final class CitadelGenerator {
         int u = rear.length() / 2 + side * Math.min(5, Math.max(0, rear.length() / 2 - 14));
         Keep keep = new Keep(mason, Site.span(rear, u - 8, u + 8, -13, 3), level, front);
         ward.take(keep.shape.grow(1));
-        keep.raise(rear.along().getAxis() == right.getAxis() && side > 0 ? rear.along().getOpposite() : rear.along());
+        Chamber chamber = Chamber.choose(random);
+        boolean[] answer = Chamber.answer(random);
+        keep.raise(rear.along().getAxis() == right.getAxis() && side > 0 ? rear.along().getOpposite() : rear.along(), chamber, answer);
 
         Ward.Plot hall = ward.plot(11, 21, 4, random);
         if (hall == null) hall = ward.plot(9, 15, 4, random);
@@ -63,8 +65,10 @@ public final class CitadelGenerator {
         int[] gate = ward.gateInside();
         for (int[] d : doors) ward.path(gate[0], gate[1], d[0], d[1]);
 
-        AncientRooms.crypt(plan, new BlockPos(keep.cryptMouth[0], keep.under + 1, keep.cryptMouth[1]), keep.cryptWay, 10, voice, random,
+        BlockPos mouth = new BlockPos(keep.cryptMouth[0], keep.under + 1, keep.cryptMouth[1]);
+        AncientRooms.crypt(plan, mouth, keep.cryptWay, 10, voice, random,
             AncientCastleDesigner.alcoveTable(condition), AncientCastleDesigner.garrison(palette), true);
+        chamber.clue(mason, mouth, keep.cryptWay, answer);
 
         List<Ruin.Weak> weak = new ArrayList<>(ward.weak);
         weak.addAll(keep.weak);
