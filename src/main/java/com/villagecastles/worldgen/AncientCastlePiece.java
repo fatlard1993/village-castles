@@ -2,6 +2,7 @@ package com.villagecastles.worldgen;
 
 import com.villagecastles.integration.MinicraftModels;
 import com.villagecastles.VillageCastles;
+import com.villagecastles.generator.Drawing;
 import com.villagecastles.generator.ancient.AncientCastleDesigner;
 import com.villagecastles.generator.ancient.Condition;
 import com.villagecastles.generator.ancient.HeightField;
@@ -50,6 +51,7 @@ public class AncientCastlePiece extends StructurePiece {
     private static final String TAG_ORIGIN_Z = "OriginZ";
     private static final String TAG_RADIUS = "Radius";
     private static final String TAG_FIELD = "Field";
+    private static final String TAG_DRAWING = "Drawing";
 
     /**
      * Slack beyond the terrain field's own skirt: jetties, breakwaters, and rubble are sited on
@@ -69,6 +71,7 @@ public class AncientCastlePiece extends StructurePiece {
     private final int radius;
     private final Direction facing;
     private final HeightField field;
+    private final Drawing drawing;
 
     private final PlanByChunk plan = new PlanByChunk(this::getBoundingBox, this::draw);
 
@@ -84,6 +87,7 @@ public class AncientCastlePiece extends StructurePiece {
         this.radius = site.radius();
         this.facing = site.facing();
         this.field = field;
+        this.drawing = Drawing.SECOND;
     }
 
     public AncientCastlePiece(CompoundTag tag) {
@@ -99,6 +103,7 @@ public class AncientCastlePiece extends StructurePiece {
         this.radius = tag.getIntOr(TAG_RADIUS, landform.radius);
         this.facing = Direction.from2DDataValue(tag.getIntOr(TAG_FACING, 0));
         this.field = HeightField.fromTag(tag.getCompoundOrEmpty(TAG_FIELD));
+        this.drawing = Drawing.ofSaved(tag.getStringOr(TAG_DRAWING, ""));
     }
 
     private static BoundingBox bounds(BlockPos origin, int radius, HeightField field) {
@@ -124,6 +129,7 @@ public class AncientCastlePiece extends StructurePiece {
         tag.putInt(TAG_RADIUS, radius);
         tag.putInt(TAG_FACING, facing.get2DDataValue());
         tag.put(TAG_FIELD, field.toTag());
+        tag.putString(TAG_DRAWING, drawing.id());
     }
 
     @Override
@@ -138,10 +144,11 @@ public class AncientCastlePiece extends StructurePiece {
         }
     }
 
-    private Plan draw() {
+    /** The whole castle, by the hand that began it. */
+    public Plan draw() {
         return AncientCastleDesigner.draw(
             new LandformSurvey.Site(landform, origin, radius, facing),
-            condition, field, tint, shapeSeed);
+            condition, field, tint, shapeSeed, drawing);
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.villagecastles.worldgen;
 
 import com.villagecastles.VillageCastles;
+import com.villagecastles.generator.Drawing;
 import com.villagecastles.generator.ancient.HeightField;
 import com.villagecastles.generator.ancient.LandformSurvey;
 import com.villagecastles.generator.ancient.Plan;
@@ -32,6 +33,7 @@ public class VillagerCastlePiece extends StructurePiece {
     private static final String TAG_ORIGIN_Y = "OriginY";
     private static final String TAG_ORIGIN_Z = "OriginZ";
     private static final String TAG_FIELD = "Field";
+    private static final String TAG_DRAWING = "Drawing";
 
     private static final int OVERHANG = 8;
     private static final int TOP_BUDGET = 30;
@@ -43,6 +45,7 @@ public class VillagerCastlePiece extends StructurePiece {
     private final BlockPos origin;
     private final Direction entrance;
     private final HeightField field;
+    private final Drawing drawing;
 
     private final PlanByChunk plan = new PlanByChunk(this::getBoundingBox, this::draw);
 
@@ -56,6 +59,7 @@ public class VillagerCastlePiece extends StructurePiece {
         this.origin = site.anchor();
         this.entrance = site.entrance();
         this.field = field;
+        this.drawing = Drawing.SECOND;
     }
 
     public VillagerCastlePiece(CompoundTag tag) {
@@ -70,6 +74,7 @@ public class VillagerCastlePiece extends StructurePiece {
             tag.getIntOr(TAG_ORIGIN_Z, boundingBox.getCenter().getZ()));
         this.entrance = Direction.from2DDataValue(tag.getIntOr(TAG_ENTRANCE, 0));
         this.field = HeightField.fromTag(tag.getCompoundOrEmpty(TAG_FIELD));
+        this.drawing = Drawing.ofSaved(tag.getStringOr(TAG_DRAWING, ""));
     }
 
     private static BoundingBox bounds(BlockPos origin, VillagerCastleDesigner.Size size,
@@ -94,6 +99,7 @@ public class VillagerCastlePiece extends StructurePiece {
         tag.putInt(TAG_ORIGIN_Y, origin.getY());
         tag.putInt(TAG_ORIGIN_Z, origin.getZ());
         tag.put(TAG_FIELD, field.toTag());
+        tag.putString(TAG_DRAWING, drawing.id());
     }
 
     @Override
@@ -107,8 +113,9 @@ public class VillagerCastlePiece extends StructurePiece {
         }
     }
 
-    private Plan draw() {
+    /** The whole castle, by the hand that began it. */
+    public Plan draw() {
         return VillagerCastleDesigner.draw(
-            new VillagerCastleDesigner.Site(origin, size, entrance), field, biomeId, seed);
+            new VillagerCastleDesigner.Site(origin, size, entrance), field, biomeId, seed, drawing);
     }
 }

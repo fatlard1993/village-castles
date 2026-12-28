@@ -11,6 +11,8 @@
 			"com.villagecastles.gametest.BeforeAfter",
 			"com.villagecastles.gametest.Motifs",
 			"com.villagecastles.gametest.SmokeTest",
+			"com.villagecastles.gametest.PartlyMade",
+			"com.villagecastles.gametest.CastlesWalked",
 			"com.villagecastles.gametest.CastleModels",
 			"com.villagecastles.gametest.SnowyAncientTrim"
 		]
