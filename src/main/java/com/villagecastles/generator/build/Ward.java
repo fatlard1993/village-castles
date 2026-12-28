@@ -214,6 +214,7 @@ public final class Ward {
             }
         }
         mason.climb(x, z, 2, floors, clear);
+        if (mason.voice.timbered()) for (int f = 1; f < floors.length; f++) mason.set(x, floors[f] - 1, z, mason.voice.lantern());
         int tip = top;
         if (spire && mason.voice.timbered()) {
             // A timber lookout hung out over the stone, windows all round it, under a steep roof.
@@ -261,6 +262,7 @@ public final class Ward {
         Shape guard = body.shrink(1);
         mason.clear(guard, walk + 1, top - 1);
         mason.floor(guard, walk);
+        if (mason.voice.timbered()) for (int side = -3; side <= 3; side += 6) mason.set(r.x(g + side, -2), top - 1, r.z(g + side, -2), mason.voice.lantern());
         mason.batter(whole, 3, level + 1);
         mason.quoins(whole, level + 1, top - 1);
         mason.string(whole, walk);

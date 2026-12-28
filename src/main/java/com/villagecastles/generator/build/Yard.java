@@ -38,13 +38,15 @@ final class Yard {
     /** Lamp posts where the court is widest, so nobody crosses it in the dark. */
     static void lamps(Ward ward, RandomSource random) {
         Mason m = ward.mason;
-        for (int i = 0; i < 5; i++) {
+        // A soul lantern throws less light than a flame, so a yard lit by them has more posts.
+        int posts = m.voice.lantern().getLightEmission() < 12 ? 10 : 6;
+        for (int i = 0; i < posts; i++) {
             Shape spot = ward.place(1, 1, 0, random);
             if (spot == null) return;
             int x = spot.midX(), z = spot.midZ();
             for (int h = 1; h <= 2; h++) m.set(x, ward.level + h, z, m.voice.railing());
             m.set(x, ward.level + 3, z, m.voice.lantern());
-            ward.take(spot.grow(4));
+            ward.take(spot.grow(posts > 6 ? 3 : 4));
         }
     }
 

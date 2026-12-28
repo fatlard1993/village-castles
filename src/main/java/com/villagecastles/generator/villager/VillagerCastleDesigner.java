@@ -1,6 +1,8 @@
 package com.villagecastles.generator.villager;
 
 import com.villagecastles.generator.BiomePalette;
+import com.villagecastles.generator.Drawing;
+import com.villagecastles.generator.build.SeatGenerator;
 import com.villagecastles.generator.ancient.HeightField;
 import com.villagecastles.generator.ancient.Plan;
 import com.villagecastles.generator.ancient.PlanPasses;
@@ -46,15 +48,23 @@ public final class VillagerCastleDesigner {
     public record Site(BlockPos anchor, Size size, Direction entrance) {}
 
     public static Plan draw(Site site, HeightField terrain, String biomeId, long seed) {
+        return draw(site, terrain, biomeId, seed, Drawing.SECOND);
+    }
+
+    public static Plan draw(Site site, HeightField terrain, String biomeId, long seed, Drawing drawing) {
+        boolean redrawn = drawing == Drawing.SECOND && site.size() == Size.LARGE;
         VillagerPalette palette = VillagerPalette.of(BiomePalette.fromId(biomeId), seed);
         Plan plan = new Plan();
         RandomSource random = RandomSource.create(seed);
         switch (site.size()) {
             case SMALL -> VillagerKeepGenerator.draw(plan, site, terrain, palette, random);
             case MEDIUM -> VillagerFortGenerator.draw(plan, site, terrain, palette, random);
-            case LARGE -> VillagerSeatGenerator.draw(plan, site, terrain, palette, random);
+            case LARGE -> {
+                if (redrawn) SeatGenerator.draw(plan, site.anchor(), site.entrance(), terrain, palette, random);
+                else VillagerSeatGenerator.draw(plan, site, terrain, palette, random);
+            }
         }
-        PlanPasses.clearCanopy(plan, terrain);
+        if (!redrawn) PlanPasses.clearCanopy(plan, terrain);
         PlanPasses.settleLanterns(plan);
         PlanPasses.settleChests(plan, terrain, palette);
         PlanPasses.connectCross(plan);

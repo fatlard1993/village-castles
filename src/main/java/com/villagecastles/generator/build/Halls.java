@@ -170,7 +170,7 @@ final class Halls {
             m.set(wall.x(u), level + 1, wall.z(u), s);
         }
         if (kind == 0) m.set(shape.midX(), level + 1, shape.midZ(), v.hearth());
-        m.set(shape.midX() + back.getStepX(), level + 3, shape.midZ() + back.getStepZ(), v.infill(0, 0, 0));
-        m.set(shape.midX() + back.getStepX(), level + 3, shape.midZ() + back.getStepZ(), v.lantern());
+        // Hung from the beam over the open side, a step in from either post.
+        for (int u : new int[] {1, open.length() - 2}) m.set(open.x(u), level + 3, open.z(u), v.lantern());
     }
 }
