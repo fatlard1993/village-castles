@@ -153,4 +153,31 @@ public final class PlanPasses {
             }
         }
     }
+
+    /** Taller than any tree the game grows. */
+    private static final int TALLEST_TREE = 34;
+
+    /**
+     * Fells the trees standing where a castle is about to: for one raised in a world already grown, by command or by
+     * a village's builder. Asked of the level, so only wood and leaves go and the ground beside the walls keeps its
+     * grass. A castle that comes with the land needs none of this: its trees are planted after it.
+     */
+    public static void fellTrees(Plan plan, net.minecraft.world.level.LevelReader level) {
+        java.util.Set<BlockPos> columns = new java.util.HashSet<>();
+        for (BlockPos pos : plan.blocks().keySet()) {
+            for (int dx = -CANOPY_MARGIN; dx <= CANOPY_MARGIN; dx++) {
+                for (int dz = -CANOPY_MARGIN; dz <= CANOPY_MARGIN; dz++) columns.add(new BlockPos(pos.getX() + dx, 0, pos.getZ() + dz));
+            }
+        }
+        for (BlockPos column : columns) {
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ());
+            for (int y = top; y >= top - TALLEST_TREE; y--) {
+                BlockPos pos = column.atY(y);
+                BlockState state = level.getBlockState(pos);
+                if ((state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES)) && !plan.has(pos)) {
+                    plan.set(pos, Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+    }
 }

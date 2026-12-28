@@ -6,6 +6,7 @@ import com.villagecastles.generator.ancient.HeightSampler;
 import com.villagecastles.generator.ancient.Landform;
 import com.villagecastles.generator.ancient.LandformSurvey;
 import com.villagecastles.generator.ancient.Plan;
+import com.villagecastles.generator.ancient.PlanPasses;
 import com.villagecastles.generator.villager.VillagerCastleDesigner;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -197,6 +198,7 @@ public class VillageBuilderIntegration {
             long seed = random.nextLong();
             Plan plan = VillagerCastleDesigner.draw(
                 new VillagerCastleDesigner.Site(anchor, size, facing), field, biomeKey, seed);
+            PlanPasses.fellTrees(plan, world);
 
             // Origin-relative per the BuildPlan contract: y = 0 lands on Village Builder's
             // ground course, which is exactly the designer's standing course.

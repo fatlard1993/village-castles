@@ -10,6 +10,7 @@ import com.villagecastles.generator.ancient.HeightSampler;
 import com.villagecastles.generator.ancient.Landform;
 import com.villagecastles.generator.ancient.LandformSurvey;
 import com.villagecastles.generator.ancient.Plan;
+import com.villagecastles.generator.ancient.PlanPasses;
 import com.villagecastles.util.StructureHelper;
 import com.villagecastles.worldgen.AncientCastlePiece;
 import net.minecraft.commands.CommandSourceStack;
@@ -115,6 +116,7 @@ public final class AncientCastleCommands {
             HeightField field = LandformSurvey.sampleField(sampler, fieldSite);
             Plan plan = com.villagecastles.generator.villager.VillagerCastleDesigner.draw(
                 site, field, biome, seed);
+            PlanPasses.fellTrees(plan, level);
             BoundingBox everything = new BoundingBox(
                 anchor.getX() - reach - 16, level.getMinY(), anchor.getZ() - reach - 16,
                 anchor.getX() + reach + 16, level.getMaxY(), anchor.getZ() + reach + 16);
@@ -161,6 +163,7 @@ public final class AncientCastleCommands {
         StructureHelper.withForcedChunks(level, anchor, reach + 16, () -> {
             HeightField field = LandformSurvey.sampleField(sampler, site);
             Plan plan = AncientCastleDesigner.draw(site, condition, field, tint, seed);
+            PlanPasses.fellTrees(plan, level);
 
             // The piece's own bounding box, recomputed: anything the plan draws outside it would
             // silently vanish at worldgen time, so the command is where that gets caught.

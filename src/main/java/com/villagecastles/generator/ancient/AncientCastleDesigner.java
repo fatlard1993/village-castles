@@ -1,6 +1,8 @@
 package com.villagecastles.generator.ancient;
 
 import com.villagecastles.VillageCastles;
+import com.villagecastles.generator.Drawing;
+import com.villagecastles.generator.build.CitadelGenerator;
 import com.villagecastles.generator.ancient.LandformSurvey.Site;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -28,11 +30,20 @@ public final class AncientCastleDesigner {
 
     public static Plan draw(Site site, Condition condition, HeightField terrain, String tintId,
                             long shapeSeed) {
+        return draw(site, condition, terrain, tintId, shapeSeed, Drawing.SECOND);
+    }
+
+    public static Plan draw(Site site, Condition condition, HeightField terrain, String tintId,
+                            long shapeSeed, Drawing drawing) {
+        boolean redrawn = drawing == Drawing.SECOND && site.landform() == Landform.PLATEAU;
         AncientPalette palette = AncientPalette.forTint(tintId, condition, shapeSeed);
         Plan plan = new Plan();
         RandomSource random = RandomSource.create(shapeSeed);
         switch (site.landform()) {
-            case PLATEAU -> PlateauCitadelGenerator.draw(plan, site, terrain, palette, condition, random);
+            case PLATEAU -> {
+                if (redrawn) CitadelGenerator.draw(plan, site, terrain, palette, condition, random);
+                else PlateauCitadelGenerator.draw(plan, site, terrain, palette, condition, random);
+            }
             case HILLTOP -> HillfortGenerator.draw(plan, site, terrain, palette, condition, random);
             case CLIFF_FACE -> CliffHoldGenerator.draw(plan, site, terrain, palette, condition, random);
             case ISLAND -> IslandFortGenerator.draw(plan, site, terrain, palette, condition, random);
@@ -41,7 +52,7 @@ public final class AncientCastleDesigner {
             case EYRIE -> EyrieGenerator.draw(plan, site, terrain, palette, condition, random);
         }
         // Clearing before growing: strip the canopy over the works, then let our own moss in.
-        PlanPasses.clearCanopy(plan, terrain);
+        if (!redrawn) PlanPasses.clearCanopy(plan, terrain);
         // Vegetation rolls its own decorrelated stream so tuning a generator never reshuffles it.
         Vegetate.apply(plan, terrain, palette, condition,
             RandomSource.create(shapeSeed ^ 0x9E3779B97F4A7C15L));
