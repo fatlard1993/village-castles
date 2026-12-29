@@ -17,7 +17,10 @@
 			"com.villagecastles.gametest.TreesFelled",
 			"com.villagecastles.gametest.SmokeTest",
 			"com.villagecastles.gametest.BeforeAfter",
-			"com.villagecastles.gametest.EveryCastle"
+			"com.villagecastles.gametest.EveryCastle",
+			"com.villagecastles.gametest.IslandCastle",
+			"com.villagecastles.gametest.CastlesFound",
+			"com.villagecastles.gametest.BuilderCastles"
 		]
 	},
 	"depends": {
