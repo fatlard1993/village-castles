@@ -4,6 +4,12 @@
   ],
   "group": "The world",
   "versions": {
+    "1.2.0": [
+      "Ancient castles are far bigger and no two kinds look alike: a great citadel on a high plateau, a hilltop fort, a hold climbing its hillside, a sea fort with a pier, a wall across a headland, a gate astride a ridge and a beacon tower on a peak.",
+      "Citadels have towers to climb, halls to search and ruins that fell somewhere. Their best chest is behind one of four puzzles: lit pillars, offerings, lamps to shoot out, or four stones to match in the crypt.",
+      "Large village castles have a timbered manor, a great hall, a bunkhouse, a smithy and a proper gatehouse. Walled forts have a manor, a bunkhouse and a watch keep with a timber lookout.",
+      "Castles that already stand are left as they are, and one you had only half explored is finished in the style it was started in."
+    ],
     "1.1.12": [
       "The Neighbours achievements have their cobblestone background again, not a pink and black checkerboard."
     ],
