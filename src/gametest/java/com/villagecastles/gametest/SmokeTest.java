@@ -24,6 +24,7 @@ public final class SmokeTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			// Long enough for anything that registers on join to have thrown if it was going to.
 			context.waitTicks(60);
+			VillageTab.hasItsPicture(context);
 		}
 		// Closing a world still coming out of a pause deadlocks the harness's own tick lock.
 		context.waitTicks(10);
